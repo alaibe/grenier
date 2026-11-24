@@ -45,12 +45,14 @@ describe("repoRoot and repoId", () => {
   });
 
   it("knows where a linked worktree's repository lives, as a routine run's checkout is", async () => {
-    const checkout = join(realpathSync(mkdtempSync(join(tmpdir(), "grenier-run-"))), "app");
+    const folder = realpathSync(mkdtempSync(join(tmpdir(), "grenier-run-")));
+    const checkout = join(folder, "app");
     git("worktree", "add", "--detach", checkout, "HEAD");
     expect(await repoRoot(checkout)).toBe(checkout);
     expect(await repoHome(checkout)).toBe(dir);
     expect(await repoHome(dir)).toBe(dir);
     git("worktree", "remove", "--force", checkout);
+    rmSync(folder, { recursive: true, force: true });
   });
 });
 

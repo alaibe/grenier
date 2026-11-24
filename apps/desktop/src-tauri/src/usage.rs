@@ -418,11 +418,26 @@ mod tests {
         )
     }
 
-    /// A store file in a folder of its own, which doesn't exist yet.
-    fn store_file(test: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("grenier-usage-{test}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        dir.join(STORE_FILE)
+    /// A folder of a test's own, empty at first and removed when the test ends.
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new(test: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!("grenier-usage-{test}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            Self(dir)
+        }
+
+        /// The store file in it, which doesn't exist yet.
+        fn file(&self) -> PathBuf {
+            self.0.join(STORE_FILE)
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
     }
 
     fn usage(file: &Path, sends: bool) -> Usage {
@@ -572,7 +587,8 @@ mod tests {
 
     #[test]
     fn u08_debug_build_sends_nothing() {
-        let file = store_file("u08");
+        let scratch = Scratch::new("u08");
+        let file = scratch.file();
         let (at, _, width, height) = input();
         let usage = usage(&file, false);
         assert!(usage.is_enabled());
@@ -582,7 +598,8 @@ mod tests {
 
     #[test]
     fn u09_first_hit_makes_and_keeps_one_id() {
-        let file = store_file("u09");
+        let scratch = Scratch::new("u09");
+        let file = scratch.file();
         let (at, _, width, height) = input();
         let first = usage(&file, true);
         let body = first.page_view(Screen::Settings, width, height, at).unwrap();
@@ -605,7 +622,8 @@ mod tests {
         let old = vectors()["idText"]["id"].as_str().unwrap().to_string();
         let (_, _, width, height) = input();
         for (case, row) in rows("lifetime").into_iter().enumerate() {
-            let file = store_file(&format!("u10-{case}"));
+            let scratch = Scratch::new(&format!("u10-{case}"));
+            let file = scratch.file();
             let (made, now) = (number(&row["made"]), number(&row["now"]));
             put(&file, &id_text(&old, made));
             let body = usage(&file, true)
@@ -625,7 +643,8 @@ mod tests {
 
     #[test]
     fn u11_off_sends_nothing_and_deletes_the_id() {
-        let file = store_file("u11");
+        let scratch = Scratch::new("u11");
+        let file = scratch.file();
         let (at, _, width, height) = input();
         let usage = usage(&file, true);
         usage.page_view(Screen::Settings, width, height, at).unwrap();
@@ -640,7 +659,8 @@ mod tests {
 
     #[test]
     fn u12_on_again_the_next_hit_has_a_new_id() {
-        let file = store_file("u12");
+        let scratch = Scratch::new("u12");
+        let file = scratch.file();
         let (at, _, width, height) = input();
         let usage = usage(&file, true);
         usage.page_view(Screen::Settings, width, height, at).unwrap();
@@ -668,7 +688,8 @@ mod tests {
             .collect();
         assert!(!damaged.is_empty());
         for (case, row) in damaged.into_iter().enumerate() {
-            let file = store_file(&format!("u13-{case}"));
+            let scratch = Scratch::new(&format!("u13-{case}"));
+            let file = scratch.file();
             let stored = row["text"].as_str().unwrap();
             put(&file, stored);
             let usage = usage(&file, true);
@@ -684,7 +705,8 @@ mod tests {
             assert!(!file.exists(), "{}", row["case"]);
         }
 
-        let unreadable = store_file("u13-unreadable");
+        let scratch = Scratch::new("u13-unreadable");
+        let unreadable = scratch.file();
         std::fs::create_dir_all(&unreadable).unwrap();
         let usage = usage(&unreadable, true);
         assert!(!usage.is_enabled());
