@@ -130,6 +130,39 @@ describe("openSqliteStore", () => {
     await store.close();
   });
 
+  it("leaves nothing pointing at the repository memories and suggestions its migrations drop", async () => {
+    await openSqliteStore(file, { migrations: migrations.filter((migration) => migration.version <= 8) }).close();
+    const old = new Database(file);
+    old
+      .prepare(
+        "INSERT INTO tops (id, name, kind, repo_id, root) VALUES ('repo:abc', 'app', 'repo', 'abc', '/work/app')",
+      )
+      .run();
+    const record = old.prepare(
+      "INSERT INTO records (id, top, type, title, author, created_at, updated_at) VALUES (?, ?, ?, ?, 'ada', 1, 1)",
+    );
+    record.run("r1", "repo:abc", "Memory", "Routing");
+    record.run("s1", "me", "Suggestion", "Try this");
+    record.run("m1", "me", "Memory", "Dentist");
+    for (const id of ["r1", "s1", "m1"]) {
+      old.prepare("INSERT INTO anchors (record_id, kind, ref, version) VALUES (?, 'file', 'a.ts', 'v1')").run(id);
+      old.prepare("INSERT INTO links (record_id, kind, ref) VALUES (?, 'record', 'x')").run(id);
+      old.prepare("INSERT INTO record_embeddings (record_id, model, vector) VALUES (?, 'm', x'00000000')").run(id);
+      old
+        .prepare(
+          "INSERT INTO outbox (id, seq, record_id, change, base_version, created_at) VALUES (?, 1, ?, '{}', 0, 1)",
+        )
+        .run(`o-${id}`, id);
+    }
+    old.close();
+
+    await openSqliteStore(file).close();
+    expect(version()).toBe(LATEST);
+    for (const table of ["anchors", "links", "record_embeddings", "outbox"]) {
+      expect(inspect((db) => db.prepare(`SELECT record_id FROM ${table}`).all())).toEqual([{ record_id: "m1" }]);
+    }
+  });
+
   it("applies nothing when a migration fails", () => {
     const good: Migration = { version: 1, name: "0001_a", sql: "CREATE TABLE a (x INTEGER) STRICT;" };
     const bad: Migration = { version: 2, name: "0002_bad", sql: "CREATE TABLE oops (" };
