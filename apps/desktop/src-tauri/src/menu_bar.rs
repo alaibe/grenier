@@ -86,13 +86,12 @@ fn show_lines(
         }
     }
     for (index, line) in lines.iter().enumerate() {
-        match shown.get(index) {
-            Some(item) => item.set_text(line)?,
-            None => {
-                let item = MenuItem::new(app, line, false, None::<&str>)?;
-                menu.insert(&item, FIRST_LINE + index)?;
-                shown.push(item);
-            }
+        if let Some(item) = shown.get(index) {
+            item.set_text(line)?;
+        } else {
+            let item = MenuItem::new(app, line, false, None::<&str>)?;
+            menu.insert(&item, FIRST_LINE + index)?;
+            shown.push(item);
         }
     }
     Ok(())
