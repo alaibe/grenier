@@ -17,7 +17,9 @@ ignoredBuiltDependencies:
 overrides:
   "@esbuild-kit/core-utils>esbuild": 0.25.12
 
-# No picomatch release fixes this yet; only vite and vitest use it, on our own globs. Remove once one does.
 auditConfig:
   ignoreGhsas:
+    # No picomatch release fixes this yet; only vite and vitest use it, on our own globs. Remove once one does.
     - GHSA-fc5q-39xc-vjpf
+    # cross-spawn 7.1 is younger than minimumReleaseAge; only the MCP SDK's stdio client spawns with it, and only an e2e test uses that. Remove on 6 December with `pnpm update cross-spawn`.
+    - GHSA-ghv9-86vm-4v8m
