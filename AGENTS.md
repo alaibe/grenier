@@ -5,11 +5,18 @@ A team's shared memory for people and their AI agents: a pnpm workspace in TypeS
 
 ## Checks
 
-- CI runs these and every commit must pass them: `pnpm format && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`,
-  and `shfmt -d -i 4 -ci -bn` and `shellcheck -S warning` on the shell scripts.
-- When `apps/desktop/src-tauri` changes: `pnpm build && pnpm --filter @grenier/desktop build && pnpm --filter @grenier/desktop sidecar`,
-  then `cargo clippy --all-targets --locked -- -D warnings` and `cargo test --locked` there.
-- `pnpm test:agents` runs by hand when the proxy, the MCP tools or `bench/` change: CI has no Claude Code.
+- Before you finish, run what CI runs on every push, from the repository root:
+  `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`, then
+  `pnpm audit --audit-level moderate` and `node scripts/version.ts check`. `pnpm format` fixes the formatting.
+- On every tracked file with a sh or bash shebang (`*.sh`, `apps/desktop/bin/grenier` and `grenier-linux`):
+  `bash -n`, `shfmt -d -i 4 -ci -bn` and `shellcheck -S warning`.
+- `pnpm test:e2e` builds first because e2e runs `apps/cli/dist`; one file is `pnpm test:e2e tests/e2e/<file>`.
+- CI is Linux, so the macOS code is linted only on this Mac: when `apps/desktop/src-tauri` changes, run
+  `pnpm build && pnpm --filter @grenier/desktop build && pnpm --filter @grenier/desktop sidecar`, then
+  `cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets --locked -- -D warnings` and
+  `cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml`.
+- `pnpm test:agents` runs by hand when the proxy, the MCP tools, the routines' runs or `bench/` change: CI has no
+  Claude Code.
 
 ## Rules
 
