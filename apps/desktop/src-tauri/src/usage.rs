@@ -1,4 +1,4 @@
-//! Usage page views to Umami; the core, from the `use` lines to `now_seconds`, is shared with Kestrel and Statim.
+//! Usage page views to Umami; the core, from the `use` lines to `now_seconds`, is shared with Kestrel's `usage.rs`.
 
 use std::io::ErrorKind;
 use std::path::PathBuf;

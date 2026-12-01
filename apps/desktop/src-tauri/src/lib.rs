@@ -14,7 +14,7 @@ mod updater;
     clippy::cast_possible_wrap,
     clippy::format_collect,
     clippy::assert_is_empty,
-    reason = "its core is shared byte for byte with Kestrel and Statim"
+    reason = "its core is shared with Kestrel's usage.rs"
 )]
 mod usage;
 
