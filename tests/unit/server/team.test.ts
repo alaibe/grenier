@@ -371,7 +371,11 @@ describe("the web view", () => {
       },
       clearTimeout: (timer: unknown) => pending.delete(timer as number),
     };
-    const page = openPage(ADA, (path, init) => mf.dispatchFetch(`https://team.test${path}`, init as never), clock);
+    const page = openPage(
+      ADA,
+      (path, init) => mf.dispatchFetch(`https://team.test${path}`, init as never) as unknown as Promise<Response>,
+      clock,
+    );
     await expect.poll(() => page.nav.children.length).toBeGreaterThan(0);
     const current = () => page.nav.find((node) => node.getAttribute("aria-current") === "page").textContent;
     page.press("g");
