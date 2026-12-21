@@ -345,18 +345,18 @@ fn new_install_id() -> Option<String> {
 }
 
 /// The updater installs rustls' crypto provider only when it first checks, a minute after launch.
-fn client(agent: &str) -> reqwest::Result<reqwest::Client> {
+pub fn client(agent: &str, timeout_seconds: u64) -> reqwest::Result<reqwest::Client> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()
         .user_agent(agent)
-        .timeout(Duration::from_secs(TIMEOUT_SECONDS))
+        .timeout(Duration::from_secs(timeout_seconds))
         .build()
 }
 
 pub async fn post(endpoint: &str, agent: &str, body: &Value) -> reqwest::Result<()> {
-    client(agent)?.post(endpoint).json(body).send().await?;
+    client(agent, TIMEOUT_SECONDS)?.post(endpoint).json(body).send().await?;
     Ok(())
 }
 

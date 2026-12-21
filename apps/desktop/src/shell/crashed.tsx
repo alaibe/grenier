@@ -1,6 +1,7 @@
 import { Flag, RefreshCw } from "lucide-react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { openFeedback } from "../api.ts";
+import { openFeedback, sendErrorReport } from "../api.ts";
+import { describeError } from "../errors/describe.ts";
 import { Button } from "../ui/button.tsx";
 import { Notice } from "../ui/notice.tsx";
 
@@ -17,6 +18,7 @@ export class CrashBoundary extends Component<
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("grenier: a screen crashed", error, info.componentStack);
+    sendErrorReport(describeError("render", error));
   }
 
   override render() {
@@ -25,7 +27,7 @@ export class CrashBoundary extends Component<
   }
 }
 
-/** What a crash says: what happened, the way out, and where to report it; the error stays here, never in the report. */
+/** What a crash says: what happened, the way out, and where to report it; the error's text stays here, never in a report. */
 export function Crashed({ error, retry, what }: { error: Error; retry: () => void; what: string }) {
   return (
     <div className="grid max-w-(--layout-reading) gap-3">

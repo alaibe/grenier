@@ -1,4 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import type { Description } from "./errors/describe.ts";
 import type { ScreenUrl } from "./usage/screens.ts";
 
 interface Connection {
@@ -72,6 +73,12 @@ export function sendPageView(screen: ScreenUrl): void {
   invoke("usage_page_view", { screen, width: window.screen.width, height: window.screen.height }).catch(() => {});
 }
 
+/** The shell alone decides whether a report is sent. */
+export function sendErrorReport(report: Description): void {
+  if (!isTauri()) return;
+  invoke("error_report", { ...report }).catch(() => {});
+}
+
 /** The system's folder picker, opened at `from`; null when the person cancels. */
 export function pickFolder(from: string): Promise<string | null> {
   return isTauri() ? invoke<string | null>("pick_folder", { from }) : Promise.reject(new ApiError(OUTSIDE_THE_APP));
@@ -85,6 +92,16 @@ export function usageEnabled(): Promise<boolean> {
 
 export function setUsageEnabled(enabled: boolean): Promise<void> {
   return isTauri() ? invoke<void>("usage_set_enabled", { enabled }) : Promise.reject(new ApiError(OUTSIDE_THE_APP));
+}
+
+export function errorReportsEnabled(): Promise<boolean> {
+  return isTauri() ? invoke<boolean>("error_reports_enabled") : Promise.reject(new ApiError(OUTSIDE_THE_APP));
+}
+
+export function setErrorReportsEnabled(enabled: boolean): Promise<void> {
+  return isTauri()
+    ? invoke<void>("error_reports_set_enabled", { enabled })
+    : Promise.reject(new ApiError(OUTSIDE_THE_APP));
 }
 
 /** The public issue form for a problem or an idea, in the person's browser, with only the version and the system filled in. */

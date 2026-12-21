@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use serde::Serialize;
 use tauri::{AppHandle, Manager, RunEvent};
 use tauri_plugin_dialog::DialogExt;
@@ -5,6 +7,7 @@ use tauri_plugin_dialog::DialogExt;
 use crate::daemon::{grenier_home, start_daemon, stop_daemon, Sidecar, Stop};
 
 mod daemon;
+mod error_reports;
 mod feedback;
 #[cfg(target_os = "macos")]
 mod menu_bar;
@@ -69,16 +72,22 @@ pub fn run() {
             feedback::open_feedback,
             usage::usage_page_view,
             usage::usage_enabled,
-            usage::usage_set_enabled
+            usage::usage_set_enabled,
+            error_reports::error_report,
+            error_reports::error_reports_enabled,
+            error_reports::error_reports_set_enabled
         ])
         .setup(|app| {
-            let store = usage::Store::new(
-                app.path()
-                    .app_local_data_dir()
-                    .ok()
-                    .map(|dir| dir.join(usage::STORE_FILE)),
-            );
             let version = app.package_info().version.to_string();
+            let data = app.path().app_local_data_dir().ok();
+            let reports = Arc::new(error_reports::ErrorReports::new(
+                data.as_ref().map(|dir| dir.join(error_reports::STORE_FILE)),
+                !cfg!(debug_assertions),
+                version.clone(),
+            ));
+            error_reports::watch_panics(Arc::clone(&reports));
+            app.manage(reports);
+            let store = usage::Store::new(data.map(|dir| dir.join(usage::STORE_FILE)));
             app.manage(usage::Usage::new(
                 store,
                 !cfg!(debug_assertions),

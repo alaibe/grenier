@@ -3,7 +3,14 @@ import { AppWindow, Cpu, Eye, Flag, KeyRound, Lightbulb, SlidersHorizontal } fro
 import { useState } from "react";
 import type { ViewProps } from "../App.tsx";
 import { useSaved } from "../activity.tsx";
-import { api, openFeedback, setUsageEnabled, usageEnabled } from "../api.ts";
+import {
+  api,
+  errorReportsEnabled,
+  openFeedback,
+  setErrorReportsEnabled,
+  setUsageEnabled,
+  usageEnabled,
+} from "../api.ts";
 import { PageCommands } from "../shell/commands.tsx";
 import { type Theme, usePrefs } from "../shell/prefs.ts";
 import { ListDetail } from "../shell/regions.tsx";
@@ -63,7 +70,9 @@ function General({ version }: { version: string | null }) {
   const [prefs, setPrefs] = usePrefs();
   const saved = useSaved();
   const usage = useLoad(usageEnabled);
+  const errors = useLoad(errorReportsEnabled);
   const action = useAction(usage.reload);
+  const errorsAction = useAction(errors.reload);
   const set = (change: Parameters<typeof setPrefs>[0]) => {
     setPrefs(change);
     saved();
@@ -101,8 +110,27 @@ function General({ version }: { version: string | null }) {
           />
         </div>
       </div>
+      <div className="section-row">
+        <div className="flex-1">
+          <Toggle
+            label="Send anonymous error reports"
+            description="Sends an error's type and its place in Grenier's code, Grenier's version, and your system's name, version and processor type to errors.laibe.cc. Never the error's message, nor anything you write or read."
+            checked={errors.data ?? false}
+            disabled={errors.data === null || errorsAction.busy !== null}
+            onChange={(event) => {
+              const enabled = event.currentTarget.checked;
+              void errorsAction.run("errors", async () => {
+                await setErrorReportsEnabled(enabled);
+                saved();
+                return enabled ? undefined : "Turned error reports off";
+              });
+            }}
+          />
+        </div>
+      </div>
       {usage.error && <Notice kind="info">{usage.error}</Notice>}
       <Problem error={action.problem} />
+      <Problem error={errorsAction.problem} />
       <SectionRow label="Version">
         <span className="font-mono text-sm text-muted tabular-nums">{version ?? "…"}</span>
       </SectionRow>

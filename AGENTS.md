@@ -20,8 +20,10 @@ A team's shared memory for people and their AI agents: a pnpm workspace in TypeS
 
 ## Rules
 
-- Nothing leaves the machine by default: the team store is opt-in, and the desktop app's usage statistics send only
-  what `usage.rs` lists, until the person turns them off.
+- Nothing leaves the machine by default but what the desktop app sends until the person turns each off: usage
+  statistics, only what `usage.rs` lists, and error reports, only what `error_reports.rs` lists, never an error's
+  message. The team store is opt-in.
+- `apps/desktop/src/errors/describe.ts` and `watch.ts` are the same files in Kestrel and Statim: change all three.
 - The daemon listens on `127.0.0.1` only, and every endpoint but the proxy needs a token.
 - Keys and auth headers are forwarded, never stored, logged or shared. The keys a person types for a shared MCP server
   go only into their own agents' configs.
