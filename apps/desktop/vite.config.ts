@@ -7,5 +7,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   clearScreen: false,
   server: { port: 1440, strictPort: true },
-  build: { target: "es2022", outDir: "dist" },
+  build: { target: "es2022", outDir: "dist", sourcemap: "hidden" },
 });
