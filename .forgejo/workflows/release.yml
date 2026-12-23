@@ -229,7 +229,8 @@ jobs:
           STAGE="$WORK/dmg"
           mkdir -p "$STAGE" && cp -R "$APP" "$STAGE/" && ln -s /Applications "$STAGE/Applications"
           DMG="$WORK/Grenier-$VERSION.dmg"
-          hdiutil create -volname Grenier -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          # ULMO is LZMA, a third smaller than UDZO's zlib; macOS 10.15 and later open it.
+          hdiutil create -volname Grenier -srcfolder "$STAGE" -ov -format ULMO "$DMG"
           codesign --force --sign "${{ secrets.APPLE_SIGNING_IDENTITY }}" --keychain "$KEYCHAIN" --timestamp "$DMG"
           echo "DMG=$DMG" >> "$GITHUB_ENV"
           if [ "$NOTARIZE" != true ]; then

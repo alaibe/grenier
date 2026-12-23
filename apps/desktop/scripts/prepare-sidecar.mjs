@@ -37,7 +37,7 @@ const binaries = join(app, "src-tauri", "binaries");
 mkdirSync(cache, { recursive: true });
 mkdirSync(binaries, { recursive: true });
 
-/** Node's binary for one triple, checked and copied to binaries/grenier-node-<triple>. */
+/** Node's binary for one triple, checked, copied to binaries/grenier-node-<triple> and rid of its symbol table. */
 async function sidecar(triple) {
   const [platform, sha256] = BUILDS[triple];
   const windows = platform.startsWith("win");
@@ -60,6 +60,12 @@ async function sidecar(triple) {
   const file = join(binaries, `grenier-node-${triple}${windows ? ".exe" : ""}`);
   copyFileSync(join(cache, inside), file);
   chmodSync(file, 0o755);
+  if (platform.startsWith("darwin")) {
+    // -x keeps the global symbols: without them better-sqlite3's addon crashes Node.
+    execFileSync("strip", ["-x", file], { stdio: ["ignore", "inherit", "ignore"] });
+    // Stripping breaks Node's own signature, and an Apple silicon Mac kills what has none that is valid.
+    execFileSync("codesign", ["--force", "--sign", "-", file], { stdio: ["ignore", "inherit", "ignore"] });
+  } else if (!windows) execFileSync("strip", [file]);
   return file;
 }
 
