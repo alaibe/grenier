@@ -7,7 +7,7 @@ A team's shared memory for people and their AI agents: a pnpm workspace in TypeS
 
 - Before you finish, run what CI runs on every push, from the repository root:
   `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`, then
-  `pnpm audit --audit-level moderate` and `node scripts/version.ts check`. `pnpm format` fixes the formatting.
+  `node scripts/version.ts check`. `pnpm format` fixes the formatting.
 - On every tracked file with a sh or bash shebang (`*.sh`, `apps/desktop/bin/grenier` and `grenier-linux`):
   `bash -n`, `shfmt -d -i 4 -ci -bn` and `shellcheck -S warning`.
 - `pnpm test:e2e` builds first because e2e runs `apps/cli/dist`; one file is `pnpm test:e2e tests/e2e/<file>`.

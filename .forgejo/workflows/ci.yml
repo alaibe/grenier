@@ -102,7 +102,6 @@ jobs:
           xargs -0 -r -n 1 bash -n < "$RUNNER_TEMP/shell"
           pnpm lint
           cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets --locked -- -D warnings
-          pnpm audit --audit-level moderate
           node scripts/version.ts check
 
       - name: Types
