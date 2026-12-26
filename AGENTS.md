@@ -24,7 +24,8 @@ A team's shared memory for people and their AI agents: a pnpm workspace in TypeS
   - usage statistics: only what `usage.rs` lists
   - error reports: only what `error_reports.rs` lists, never an error's message
 - The team store is opt-in.
-- `apps/desktop/src/errors/describe.ts` and `watch.ts` are the same files in Kestrel and Statim: change all three.
+- In `apps/desktop`, `src/errors/describe.ts` and `watch.ts`, `src/usage/tracker.ts` and `src-tauri/src/usage-vectors.json`
+  are the same files in Kestrel and Statim: change all three.
 - The daemon listens on `127.0.0.1` only, and every endpoint but the proxy needs a token.
 - Keys and auth headers are forwarded, never stored, logged or shared. The keys a person types for a shared MCP server
   go only into their own agents' configs.

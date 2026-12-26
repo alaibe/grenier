@@ -31,7 +31,7 @@ pnpm install && pnpm build && npm install --global ./apps/cli
 
 ## Usage
 
-Open the app. On its MCP screen, add Grenier to Claude Code, Cursor or Codex: their agents recall and remember
+Open the app. Under Settings › Apps, add Grenier to Claude Code, Cursor or Codex: their agents recall and remember
 through it. On its Team screen, start a team in your own Cloudflare account, or join one from an invite link.
 
 To count what an agent costs, run it through Grenier:

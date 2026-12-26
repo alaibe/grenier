@@ -103,7 +103,7 @@ export function searchRecords(
     .all();
 }
 
-/** Applies one change, field by field. When two people change the same field, the last to reach the store wins. */
+/** Applies one change, field by field. The last to reach the store wins, unless `check` asks for a conflict instead. */
 function apply(team: TeamData, change: Change, member: Member, device: Device): Applied {
   const done = team.db.select({ version: applied.version }).from(applied).where(eq(applied.changeId, change.id)).get();
   if (done) return { version: done.version };
