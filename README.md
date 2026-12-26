@@ -1,10 +1,17 @@
 # Grenier
 
-One store for what a team and its AI agents know that the code doesn't say: who each person is, the conventions shared
-across projects, the decisions, the runbooks, and what agents worked out about the code, as Markdown pages checked
-against the files they came from. Agents read and write it over MCP; people use the desktop app. Every machine keeps
-a full copy and works offline, and the shared store runs in your team's own Cloudflare account. Free and open source
-(MIT), for macOS, Linux and Windows.
+A shared memory for a team and its AI agents. It keeps what the code doesn't say, so nobody works it out twice. Free and
+open source (MIT), for macOS, Linux and Windows.
+
+Its Markdown pages hold:
+
+- what agents learned about the code, checked against the files it came from
+- decisions and runbooks
+- conventions shared across projects
+- who each person is
+
+Agents read and write them over MCP. People use the desktop app. Every machine keeps a full copy and works offline.
+The shared store runs in your team's own Cloudflare account.
 
 [Guide](https://grenier.laibe.cc/guide) · [Download](https://grenier.laibe.cc/download) ·
 [Security](https://grenier.laibe.cc/guide/security)
@@ -16,7 +23,7 @@ brew install --cask alaibe/tap/grenier    # macOS: the app, its daemon and the g
 ```
 
 On Linux, the `.deb` and `.rpm` on the [download page](https://grenier.laibe.cc/download) install the app and
-`/usr/bin/grenier`; the Windows installer puts it on your PATH. From source:
+`/usr/bin/grenier`. The Windows installer puts it on your PATH. From source:
 
 ```bash
 pnpm install && pnpm build && npm install --global ./apps/cli
@@ -37,13 +44,13 @@ grenier run -- claude
 
 Requirements:
 
-- Node.js 22 (`.node-version`, the version the app bundles to run its daemon) and pnpm 10
+- Node.js 22 (`.node-version`, which the app bundles for its daemon) and pnpm 10
 - Rust (`rust-toolchain.toml`) for the desktop app
 - On Linux, [Tauri's system libraries](https://v2.tauri.app/start/prerequisites/#linux) (WebKitGTK 4.1)
 
 ```bash
 pnpm install
-cd apps/desktop && pnpm tauri dev    # builds the CLI and the daemon's sidecar first, then opens the app
+cd apps/desktop && pnpm tauri dev    # builds everything, then opens the app
 ```
 
 `AGENTS.md` lists the checks CI runs.
