@@ -2,7 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { AGENT_TEXTS, type AgentTexts } from "@grenier/gateway";
 
-/** Each text Grenier gives agents: the file in ~/.grenier/instructions with the person's own, and its name in the app. */
+/**
+ * Each text Grenier gives agents: its file in ~/.grenier/instructions, for the person's own version, and its name in
+ * the app.
+ */
 export const GRENIER_TEXTS: Record<keyof AgentTexts, { file: string; label: string }> = {
   mcp: { file: "mcp-server.md", label: "MCP server" },
   get: { file: "get.md", label: "get" },

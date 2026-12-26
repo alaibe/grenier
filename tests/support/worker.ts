@@ -31,8 +31,8 @@ export default worker;
 `;
 
 /**
- * The team Worker in Miniflare (local workerd and its Durable Object); with `clock`, `ahead` moves its time on.
- * With `persist`, its storage stays in that folder between starts.
+ * The team Worker in Miniflare (local workerd and its Durable Object). With `clock`, `ahead` moves its time on.
+ * `persist` is a folder that keeps its storage between starts.
  */
 export async function startWorker(options: { listen?: boolean; clock?: boolean; persist?: string } = {}): Promise<{
   mf: Miniflare;

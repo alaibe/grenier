@@ -57,8 +57,8 @@ function pluginFolders(home: string): [string, string][] {
 }
 
 /**
- * Every skill this person's agents load, agent by agent: their own folders and links in its skills folder, and for
- * Claude Code the ones synced from claude.ai and the plugins'. Grenier's installs of the team's are the team's list.
+ * Every skill this person's agents load, without the team's. Claude Code also has those synced from claude.ai and its
+ * plugins'.
  */
 export async function localSkills(store: Store, where: Where): Promise<LocalSkill[]> {
   const team = new Set((await store.approvals.list("skill")).map((approval) => String(approval.settings.name)));
@@ -97,14 +97,14 @@ export async function found(store: Store, where: Where, id: string): Promise<Loc
   return skill;
 }
 
-/** A skill's folder, as its agent finds it: a link's own path, not its target's. */
+/** A skill's folder where its agent finds it: for a link, the link itself, not its target. */
 function folderOf(where: Where, skill: LocalSkill): string {
   if (skill.kind !== "own" && skill.kind !== "linked") return skill.path;
   const [agent = "", name = ""] = skill.id.split(":");
   return join(agentNamed(agent).skillsDir(where), name);
 }
 
-/** The files under a folder, by their path in it with `/` between parts, leaving out hidden ones. */
+/** The files under a folder, without hidden ones, as paths with `/`. */
 function filesIn(folder: string): string[] {
   const out: string[] = [];
   const walk = (at: string) => {
@@ -119,7 +119,7 @@ function filesIn(folder: string): string[] {
   return out;
 }
 
-/** The text files of a skill's folder, by their path in it, within a shared skill's limits. */
+/** The text files of a skill's folder, checked against the limits of a shared skill. */
 export function skillFilesIn(folder: string): Record<string, string> {
   const paths = filesIn(folder);
   if (paths.length > MAX_SKILL_FILES) throw new Refusal(TOO_BIG);
@@ -139,7 +139,7 @@ export async function localSkill(store: Store, where: Where, id: string): Promis
   };
 }
 
-/** A new skill of the person's own, a folder named after it in every agent's skills here, never over one there. */
+/** Adds a skill to every agent here. Never replaces one of the same name. */
 export function addLocalSkill(where: Where, skill: SkillFiles): string {
   const name = skill.name.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
   if (!SKILL_NAME.test(name)) throw new Refusal(BAD_NAME);
@@ -151,7 +151,7 @@ export function addLocalSkill(where: Where, skill: SkillFiles): string {
   return `${agents[0]?.agent ?? CLAUDE_CODE.agent}:${name}`;
 }
 
-/** A new SKILL.md for one of the person's own skills; a link, a synced or a plugin's skill is changed where it comes from. */
+/** Saves the SKILL.md of one of the person's own skills. Others are changed where they come from. */
 export async function saveLocalSkill(store: Store, where: Where, id: string, manifest: string): Promise<void> {
   const skill = await found(store, where, id);
   if (skill.kind !== "own") throw new Refusal(`${skill.name} is kept elsewhere (${skill.path}): change it there`);
@@ -159,7 +159,7 @@ export async function saveLocalSkill(store: Store, where: Where, id: string, man
   writeAtomically(join(folderOf(where, skill), "SKILL.md"), manifest);
 }
 
-/** Takes a skill out of the person's skills: their own folder goes, a link goes without what it points to. */
+/** Removes a skill: the person's own folder, or only the link, never what it points to. */
 export async function removeLocalSkill(store: Store, where: Where, id: string): Promise<void> {
   const skill = await found(store, where, id);
   if (skill.kind === "synced" || skill.kind === "plugin") {

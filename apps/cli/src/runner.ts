@@ -45,7 +45,7 @@ interface Current {
   agent: string;
   mode: RoutineMode;
   limit: number;
-  /** Actions of this routine's earlier runs today, against `limited`'s daily allowance. */
+  /** Actions its earlier runs took today, counted against the daily limit of `limited`. */
   usedToday: number;
   actions: number;
   cut: string | null;
@@ -56,7 +56,7 @@ interface Current {
 export interface RunInput {
   routine: FullRecord;
   task?: FullRecord;
-  /** By hand: what to do this time, in place of a task. */
+  /** For a run by hand: what to do this time. */
   prompt?: string;
   trigger: "schedule" | "manual";
 }
@@ -69,12 +69,12 @@ export interface RunOutcome {
   actions: number;
 }
 
-/** How long a run waits for its person to leave the machine again before its task goes to another machine. */
+/** How long a run waits while its person uses the machine, before another machine gets its task. */
 const HOLD_LIMIT = 10 * 60 * 1000;
 const LEASE_RENEW = 2 * 60 * 1000;
 const CHECK_EVERY = 60 * 1000;
 const CLAIM_EVERY = 5 * 60 * 1000;
-/** The team store counts a machine offline 3 minutes after its last word: it says its state again well before. */
+/** Well under the 3 minutes after which the team store counts a silent machine as offline. */
 const TELL_EVERY = 60 * 1000;
 const MAX_RESULT = 20_000;
 
@@ -111,7 +111,7 @@ const spawnAgent: Spawner = (command, args, options) =>
     child.once("exit", (code) => resolve({ code: code ?? 1, text: code === 0 ? out : `${out}\n${err}`.trim() }));
   });
 
-/** This machine's part in the team's routines: takes the work offered and runs it in its work folder. */
+/** Runs the team's routines on this machine: takes the tasks offered and runs them in its work folder. */
 export class Runner {
   #current: Current | null = null;
   #last: Availability | null = null;
@@ -137,7 +137,7 @@ export class Runner {
     void this.tick();
   }
 
-  /** Takes no more work, stops the run going on and waits for it to end, while the store is still open. */
+  /** Takes no more work, stops the current run and waits for its end, while the store is still open. */
   async stop(): Promise<void> {
     this.#stopping = true;
     if (this.#timer) clearInterval(this.#timer);
@@ -156,7 +156,7 @@ export class Runner {
     return availability(config.machine, this.probes, this.running);
   }
 
-  /** Checks the rules, says so when the state changed, and asks for work when available. */
+  /** Checks the rules, tells the team when the state changed, and asks for work when available. */
   async tick(force = false): Promise<void> {
     try {
       await this.#tick(force);
@@ -213,7 +213,7 @@ export class Runner {
     }
   }
 
-  /** The guard the proxy holds the current run to; null for any other session. */
+  /** The limits the proxy puts on the current run; null for any other session. */
   guard(session: Session): RunGuard | null {
     const current = this.#current;
     if (!current || session.runId !== current.runId) return null;
@@ -252,7 +252,7 @@ export class Runner {
     if (this.#current) throw new Error("a run is going on this machine already");
     const { mode, limit } = runSettings(input.routine.fields);
     const config = this.deps.config();
-    // Taken before the first await, so a second run is refused and the guard stays this run's.
+    // Set before the first await, so that a second run is refused.
     const current: Current = {
       runId: newId(),
       sessionId: newSessionId(),
@@ -293,7 +293,7 @@ export class Runner {
 
     let renew: ReturnType<typeof setInterval> | undefined;
     try {
-      // The run is listed before anything can fail, so whoever waits for it sees it end.
+      // List the run before anything can fail, so whoever waits for it sees it end.
       await store.runs.add({
         id: runId,
         routineId: routine.id,
@@ -378,7 +378,7 @@ export class Runner {
     }
   }
 
-  /** A task as this machine has it now, and its next version with some fields changed, as this machine's. */
+  /** This machine's copy of a task, and a function that makes its next version. */
   async #task(task: FullRecord) {
     const deps = await this.deps.storeDeps();
     const current = (await this.deps.store.records.get(task.id)) ?? task;
@@ -418,10 +418,10 @@ export class Runner {
       const { deps, current, changed } = await this.#task(task);
       const done = outcome.status === "done";
       const ended = (text: string) => changed({ status: done ? "done" : "to-do", result: text }, endedAt);
-      // A result the team store would refuse must not hold the task in "doing": a short failure takes its place.
+      // If the team store would refuse the result, send a short failure instead, or the task stays in "doing".
       const why = await refusal(deps.store, ended(result), current);
       await write(deps, ended(why ? `Its result was not kept: ${why}.` : result), current);
-      // Sent before the decline: the store drops a task's claims when it goes back to to-do, and only this one's.
+      // Sync before declining: going back to to-do drops any claim on the task, which must not be another machine's.
       await this.deps.sync().catch(() => undefined);
       const team = this.deps.team();
       if (!done && team) await this.#decline(team, task.id);

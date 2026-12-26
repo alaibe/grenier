@@ -2,7 +2,7 @@ import { BookOpen, Coins, type LucideIcon, Plug, Repeat, ScrollText, Settings, S
 import type { Shortcut } from "../ui/keys.ts";
 import { SCREENS, type ViewName } from "../usage/screens.ts";
 
-/** The app's places, in the sidebar's order: ⌘1 is the first. Settings sits apart, at the bottom, on ⌘,. */
+/** The places in the sidebar's order: ⌘1 is the first. Settings is apart, at the bottom, on ⌘,. */
 export const PLACES = (Object.keys(SCREENS) as ViewName[]).filter((name) => name !== "settings");
 
 /** Each place's icon, in the sidebar, its tooltip and the palette. */
@@ -19,10 +19,7 @@ export const PLACE_ICONS: Record<ViewName, LucideIcon> = {
 
 const CONSONANTS = /[bcdfghjklmnpqrstvwxz]/;
 
-/**
- * G then a letter goes to a place: its first letter, or for a second place with the same first letter its next
- * consonant (patterns/keyboard.md).
- */
+/** The letter after G for each place: its first, or its next free consonant when taken (patterns/keyboard.md). */
 export function goLetters(names: readonly ViewName[]): Partial<Record<ViewName, string>> {
   const taken = new Set<string>();
   const letters: Partial<Record<ViewName, string>> = {};

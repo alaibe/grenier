@@ -3,7 +3,7 @@ import { type Command, useCommands } from "../shell/commands.tsx";
 import { SearchField } from "../ui/field.tsx";
 import { toTree } from "../ui/tree.tsx";
 
-/** A list's search field above it, focused by / and ⌘F, and what it narrows the list to. */
+/** The search field above a list, reached with / and ⌘F, and a test for what matches it. */
 export function useListSearch(id: string, label: string, placeholder: string) {
   const [words, setWords] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -35,7 +35,7 @@ export function useListSearch(id: string, label: string, placeholder: string) {
       />
     </div>
   );
-  /** Whether any of these texts holds the words searched for; all do while there are none. */
+  /** Whether any of these texts contains the search; all do when it is empty. */
   const matches = (...texts: (string | null | undefined)[]) =>
     !query || texts.some((text) => text?.toLowerCase().includes(query));
   return { field, words, query, matches };

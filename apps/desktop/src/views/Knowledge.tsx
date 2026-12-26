@@ -119,7 +119,7 @@ export function Knowledge({ item, go, changed, member }: ViewProps) {
     for (let depth = 1; depth <= names.length; depth++) fold(folderId(page.top, names.slice(0, depth).join("/")), true);
   }, [item, pages.data, fold]);
 
-  /** Moves a folder and every page under it, the empty folders it holds, and whether it shows them. */
+  /** Moves a folder with its pages and empty folders, and keeps it open or closed. */
   const moveFolder = async (top: string, from: string, toTop: string, to: string) => {
     await api("/folders/move", { body: { top, from, to, toTop } });
     emptyFolders.move(top, from, toTop, to);
@@ -321,7 +321,7 @@ export function Knowledge({ item, go, changed, member }: ViewProps) {
       const to = places.get(into)?.top;
       const from = topOf(dragged);
       const name = pageRow(dragged)?.title ?? places.get(dragged)?.name ?? "";
-      // Into another top folder, other people see it, or no longer do: that is asked first.
+      // Moving between Me and Team changes who sees it, so it asks first.
       if (to && from && from.id !== to.id) setCrossing({ dragged, into, from, to, name });
       else run({ dragged, into });
     },
@@ -329,7 +329,7 @@ export function Knowledge({ item, go, changed, member }: ViewProps) {
 
   const rows = visibleRows(nodes, unfolded);
   const fallback = firstFolder(tops.data ?? [], member);
-  // j and k read the rows and the cursor as they are when pressed: the commands change only with what they offer.
+  // Read when j or k is pressed, so moving the cursor doesn't rebuild the commands.
   const now = useRef({ rows, cursor, fallback });
   now.current = { rows, cursor, fallback };
   const canAdd = fallback !== null;
@@ -341,7 +341,7 @@ export function Knowledge({ item, go, changed, member }: ViewProps) {
       if (!next) return;
       setCursor(next.node.id);
       const page = pageOf(next.node);
-      // Moving through the pages is one place in the history, not one per page.
+      // Moving through pages adds one entry to the history, not one per page.
       if (page) go("knowledge", page, { replace: true });
     };
     return [

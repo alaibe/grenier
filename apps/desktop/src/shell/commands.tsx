@@ -38,10 +38,7 @@ export function useCommands(commands: Command[], scope: Scope = "screen") {
   useEffect(() => () => registry.delete(owner), [registry, owner]);
 }
 
-/**
- * Registers the actions an item's page shows as buttons, so the palette and `?` list them too: registered again only
- * when what they say changes, each run as it is when chosen. A component, so a page registers them where its data is.
- */
+/** Lists a page's buttons in the palette and `?` too. It is a component, so a page can put it where its data is. */
 export function PageCommands({ commands }: { commands: Command[] }) {
   const latest = useRef(commands);
   latest.current = commands;
@@ -59,7 +56,7 @@ export function PageCommands({ commands }: { commands: Command[] }) {
   return null;
 }
 
-/** ⌘↵ and ⌘S save what the page edits, while it can be saved; the save runs as it is when the keys are pressed. */
+/** ⌘↵ and ⌘S save the page while it can be saved, always with the latest `save`. */
 export function useSaveCommand(id: string, label: string, enabled: boolean, save: () => void) {
   const latest = useRef(save);
   latest.current = save;
@@ -83,8 +80,8 @@ export function useSaveCommand(id: string, label: string, enabled: boolean, save
 }
 
 /**
- * A dialog or the palette, while it is open: global keys wait, the status bar shows its hints, and `key` gets every
- * key press, wherever focus is, as it is when pressed.
+ * Registers an open dialog or palette: global keys wait, the status bar shows its hints, and `key` gets every key
+ * press.
  */
 export function useLayer(kind: Layer["kind"], hints: Hint[] = [], key?: (chord: string) => boolean) {
   const registry = useRegistry();
@@ -116,7 +113,7 @@ function fieldOf(element: Element | null): Attention | null {
   return { kind: "writing", verb: element.closest<HTMLElement>("[data-verb]")?.dataset.verb ?? null };
 }
 
-/** Holds the registry and runs the one key listener of the app. */
+/** Holds the registry and the app's only key listener. */
 export function CommandProvider({ children }: { children: ReactNode }) {
   const [registry] = useState(() => new Registry());
 
@@ -130,7 +127,7 @@ export function CommandProvider({ children }: { children: ReactNode }) {
       if (event.defaultPrevented || event.isComposing) return;
       const chord = chordOf(event);
       if (!chord) return;
-      // A dialog and the palette take their own keys; only the palette's ⌘K reaches past them.
+      // An open dialog or palette takes every key but the palette's ⌘K.
       const layered = registry.layerKey(chord);
       if (layered !== null) {
         if (layered) event.preventDefault();

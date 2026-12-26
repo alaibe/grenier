@@ -14,7 +14,10 @@ import { usePolling } from "./polling.ts";
 /** The six digits a joining machine shows, read as "123 456". */
 export const spaced = (code: string | null | undefined) => code?.replace(/^(\d{3})(\d{3})$/, "$1 $2") ?? "";
 
-/** Updates the team store with the token the last deploy kept; `reload` follows either way, as a refused token is forgotten. */
+/**
+ * Updates the team store with the token kept from the last deploy. It reloads even on failure: a refused token is
+ * forgotten.
+ */
 export function useStoreUpdate(reload: () => void) {
   const action = useAction();
   const run = () =>
@@ -28,7 +31,7 @@ export function useStoreUpdate(reload: () => void) {
   return { run, busy: action.busy !== null, problem: action.problem };
 }
 
-/** The team store put in a Cloudflare account, or updated there; the token that worked is kept for the next update. */
+/** Puts the team store in a Cloudflare account, or updates it, and keeps a token that worked for the next update. */
 export function Deploy({
   name,
   me,

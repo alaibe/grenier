@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 export interface Series {
   name: string;
-  /** The series that matters, in the accent; the other is compared with it, in muted. */
+  /** True for the main series, in the accent; the other is there to compare, in muted. */
   key: boolean;
 }
 
@@ -19,7 +19,7 @@ const AXIS = 20;
 const LEFT = 44;
 const GAP = 2;
 
-/** Round steps for the grid: 1, 2 or 5 times a power of ten, three or four lines. */
+/** Round steps for three or four grid lines: 1, 2 or 5 times a power of ten. */
 function ticks(max: number): number[] {
   if (max <= 0) return [0];
   const rough = max / 3;
@@ -29,8 +29,8 @@ function ticks(max: number): number[] {
 }
 
 /**
- * Bars in neon on ink (components/stat-and-chart.md#chart-anatomy): horizontal grid lines at round values, the axis
- * in mono, the key series in the accent, a legend above when there are two. Drawn at the size it is shown.
+ * A bar chart drawn at the size it is shown, with a legend when there are two series
+ * (components/stat-and-chart.md#chart-anatomy).
  */
 export function BarChart({
   label,
@@ -38,7 +38,7 @@ export function BarChart({
   groups,
   format,
 }: {
-  /** What it shows, for screen readers: the numbers in words. */
+  /** The numbers in words, for screen readers. */
   label: string;
   series: Series[];
   groups: Group[];

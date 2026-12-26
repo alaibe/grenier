@@ -24,7 +24,7 @@ export interface AdminDeps {
   store: Store;
   prices: Prices;
   paths: GrenierPaths;
-  /** The config as it is now: Settings changes this machine's rules in it while the daemon runs. */
+  /** The current config: Settings can change this machine's rules while the daemon runs. */
   config: () => Config;
   /** Called after the rules changed, so the daemon reads them again. */
   reloaded: (config: Config) => void;
@@ -34,9 +34,9 @@ export interface AdminDeps {
   identity?: { pid: number; port: number };
   storeDeps: () => Promise<StoreDeps>;
   team: () => TeamClient | null;
-  /** A round of sync now, `between` first while no round runs; null when it failed, or with no team. */
+  /** Syncs now, running `between` first; null when it failed, or without a team. */
   sync: (between?: () => Promise<void>) => Promise<SyncResult | null>;
-  /** Called once this machine joined or deployed a team: the daemon starts its link to the team store. */
+  /** Called once this machine joined or deployed a team, so the daemon connects to the team store. */
   joined: (team: TeamClient) => void;
   runner: Runner;
   where: Where;
@@ -46,7 +46,7 @@ export interface AdminDeps {
   serverDir?: string;
 }
 
-/** The desktop app's webview: Tauri serves it from these origins; the Vite dev server from the last. */
+/** Where the desktop app's page comes from: Tauri uses the first three, the Vite dev server the last. */
 const APP_ORIGINS = new Set([
   "tauri://localhost",
   "http://tauri.localhost",
@@ -78,7 +78,7 @@ export function createAdmin(deps: AdminDeps): Hono {
       });
     }
     if (c.req.header("authorization") !== `Bearer ${deps.token}`) {
-      // The app's own origin gets the header even here, so it can read the 401 instead of seeing no answer.
+      // Without this header the app would see no answer at all, not a 401.
       const refused = problem(401, "the admin API needs the token in ~/.grenier/admin-token");
       if (allowed) refused.headers.set("access-control-allow-origin", allowed);
       return refused;
@@ -93,7 +93,7 @@ export function createAdmin(deps: AdminDeps): Hono {
     if (error instanceof StoreUseError || error instanceof ConfigError) return problem(400, error.message);
     if (error instanceof Missing) return problem(404, error.message);
     if (error instanceof Refusal) return problem(409, error.message);
-    // The app reads a 401 as its own admin token refused: the team store's means this machine was removed.
+    // The app takes a 401 as its own token refused. The team store's 401 means this machine was removed.
     if (error instanceof TeamError && error.status === 401) {
       return problem(409, "the team store no longer knows this machine: it was removed from the team");
     }

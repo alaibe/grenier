@@ -42,7 +42,7 @@ interface Draft {
 /** What a page editor opens: a page, or a new one in a folder. */
 export type Target = { id: string } | { top: string; folder: string };
 
-/** Where a page can go: the top of a top folder this machine writes to, or a folder in it, with its folder path. */
+/** A place this machine can put a page: Me, Team or a folder in one. */
 export interface FolderPath {
   top: string;
   folder: string;
@@ -51,12 +51,12 @@ export interface FolderPath {
 
 const pathKey = (path: { top: string; folder: string }) => `${path.top}\u0000${path.folder}`;
 
-/** A folder path as the editor shows it, "Team / Decisions / 2026": a top folder's name, then the folders in it. */
+/** A folder path as the editor shows it: "Team / Decisions / 2026". */
 export function folderPath(top: string, folder: string): string {
   return [topName(top), ...(folder ? folder.split("/") : [])].join(" / ");
 }
 
-/** A record at reading width: its folder, title and text, then where it was written from, its links and history. */
+/** A page's folder, title and text, then the files it was written from, its links and its history. */
 export function PageEditor({
   target,
   folderPaths,
@@ -82,7 +82,7 @@ export function PageEditor({
   const record = useLoad(load);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [base, setBase] = useState(0);
-  /** The record before a save and the draft it saved, until the reload after it comes back. */
+  /** The record before a save and the draft it saved, until the record reloads. */
   const [savedFrom, setSavedFrom] = useState<{ record: RecordFull | null; draft: Draft } | null>(null);
   const [conflict, setConflict] = useState<StoredRecord | null>(null);
   const [history, setHistory] = useState(false);
@@ -92,7 +92,7 @@ export function PageEditor({
   const action = useAction();
   useItemTitle(record.data?.title ?? (id ? null : "New page"));
 
-  // After a save, the record it reloads gives the version the next save names, and the text unless more was typed.
+  // After a save, take the new version, and the saved text unless the person typed more meanwhile.
   useEffect(() => {
     if (!savedFrom || !record.data || record.data === savedFrom.record) return;
     const { top, folder, title, body, links, version } = record.data;
@@ -472,7 +472,7 @@ function Linked({ title, items, open }: { title: string; items: LinkedRecord[]; 
   );
 }
 
-/** Earlier versions beside the page (an inspector): Restore puts one in the editor, Save makes it the latest. */
+/** Earlier versions beside the page. Restore puts one in the editor; Save makes it the latest. */
 function HistoryPanel({
   id,
   restore,
@@ -549,7 +549,7 @@ function Versions({
   );
 }
 
-/** Who else has the record open, told every few seconds by the team store: a state that lasts, so a notice. */
+/** Who else has the page open. The team store says so every few seconds. */
 function Presence({ id }: { id: string }) {
   const [others, setOthers] = useState<Editors["others"]>([]);
   useEffect(() => {

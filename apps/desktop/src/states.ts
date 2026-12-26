@@ -1,6 +1,6 @@
 import type { StatusKind } from "./ui/tag.tsx";
 
-/** Every state Grenier shows, as the tag it shows: the kind gives the colour, the word the meaning. */
+/** The tag for each state: the kind sets the colour, the word says what it means. */
 const STATES: Record<string, [StatusKind, string]> = {
   running: ["live", "running"],
   doing: ["live", "doing"],
@@ -17,7 +17,7 @@ const STATES: Record<string, [StatusKind, string]> = {
   away: ["draft", "away"],
 };
 
-/** The tag for a state's name; a name Grenier doesn't know shows as a neutral tag with its own word. */
+/** A state's tag; an unknown state shows its own name in a neutral tag. */
 export function stateTag(state: string): { kind: StatusKind; word: string } {
   const [kind, word] = STATES[state] ?? ["draft", state];
   return { kind, word };

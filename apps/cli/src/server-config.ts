@@ -19,12 +19,12 @@ export const stringRecord = (value: unknown): Record<string, string> =>
     Object.entries((value ?? {}) as Record<string, unknown>).map(([name, text]) => [name, String(text)]),
   );
 
-/** Flags and values that look like they carry a credential, which a shared server's arguments may not. */
+/** Arguments that look like they carry a key, which a shared server may not have. */
 export const CREDENTIAL_FLAG = /^--?[\w-]*(key|token|secret|password|auth)[\w-]*(=|$)/i;
 
 /**
- * A server as an admin adds it from the app: a URL with header templates, or a command with its arguments and fixed
- * environment, plus the names of the keys each person enters. Nothing in it may already be a key.
+ * Checks a server an admin wants to share: a URL with headers, or a command with its arguments and environment. Refuses
+ * one that contains a key.
  */
 export function serverToShare(input: { config?: unknown; credentials?: unknown }): {
   config: Record<string, unknown>;
@@ -77,11 +77,11 @@ export function serverToShare(input: { config?: unknown; credentials?: unknown }
 const credentialsOf = (record: Pick<FullRecord, "fields">) =>
   Array.isArray(record.fields.credentials) ? (record.fields.credentials as string[]) : [];
 
-/** A remote server's headers as shared: each value a template, as "Bearer {api_key}", whose names are credentials. */
+/** The headers of a shared remote server, such as "Bearer {api_key}", where each `{name}` is a key to enter. */
 function headerTemplates(config: Record<string, unknown>, credentials: string[]): Record<string, string> {
   const headers = (config.headers ?? {}) as Record<string, unknown>;
   const templates = Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, String(value)]));
-  // A credential no template names is sent as a header of its own name.
+  // A key that no header uses is sent in a header of its own name.
   for (const name of credentials) {
     if (!Object.values(templates).some((template) => template.includes(`{${name}}`))) templates[name] = `{${name}}`;
   }
@@ -90,7 +90,7 @@ function headerTemplates(config: Record<string, unknown>, credentials: string[])
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** The keys a person entered, read back from their server's entry in an agent's config. */
+/** The keys a person entered, read back from the agent's config. */
 export function keysIn(
   record: Pick<FullRecord, "fields">,
   entry: Record<string, unknown> | undefined,
@@ -114,7 +114,7 @@ export function keysIn(
   return keys;
 }
 
-/** A server's entry in each agent's config, with the keys this person entered: they go nowhere else. */
+/** A server for an agent's config, with this person's keys. They go nowhere else. */
 export function serverEntry(record: Pick<FullRecord, "fields">, keys: Record<string, string>): Record<string, unknown> {
   const config = (record.fields.config ?? {}) as Record<string, unknown>;
   const credentials = credentialsOf(record);

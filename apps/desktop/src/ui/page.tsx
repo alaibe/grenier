@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 
-/**
- * A screen's page header and content (patterns/app-shell.md#regions): its title, a one-line intro, its actions on the
- * right with the screen's one `primary` last.
- */
+/** A screen's header and content; its one `primary` comes last on the right (patterns/app-shell.md#regions). */
 export function Page({
   title,
   intro,
@@ -38,10 +35,7 @@ export function Page({
   );
 }
 
-/**
- * Related content under a heading, on the page itself, with lines and no box (components/section.md). A page's main
- * sections take a `heading`; the parts inside them a label.
- */
+/** Related content with lines and no box (components/section.md). Use `heading` for a page's main sections. */
 export function Section({
   title,
   heading = false,
@@ -70,7 +64,7 @@ export function Section({
   );
 }
 
-/** One line of a section: its label and what it means on the left, a control or a value on the right. */
+/** A line of a section: its label on the left, a control or a value on the right. */
 export function SectionRow({
   label,
   description,

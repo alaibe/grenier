@@ -2,15 +2,15 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from "
 import { store, stored } from "../storage.ts";
 import { PrimaryScope } from "../ui/button.tsx";
 
-/** The shell's regions, for F6 and for where focus starts (patterns/app-shell.md#focus-and-landmarks). */
+/** The parts of the window that F6 moves between (patterns/app-shell.md#focus-and-landmarks). */
 export type RegionName = "sidebar" | "list" | "detail";
 
-/** What the title bar shows after the place, set by the screen: the open record's title. */
+/** Sets what the title bar shows after the place: the open record's title. */
 const ItemTitle = createContext<(title: string | null) => void>(() => {});
 
 export const ItemTitleProvider = ItemTitle.Provider;
 
-/** Names the open item in the title bar and the window's title while the screen shows it. */
+/** Shows the open item's name in the title bar and the window's title. */
 export function useItemTitle(title: string | null | undefined) {
   const set = useContext(ItemTitle);
   useEffect(() => {
@@ -26,7 +26,7 @@ function savedWidth(): number {
   return width >= LIST.min && width <= LIST.max ? width : LIST.width;
 }
 
-/** The detail of a screen without a list: a dashboard, settings. Its page header scrolls with it. */
+/** A screen without a list, such as a dashboard or settings. Its header scrolls with it. */
 export function Detail({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="content">
@@ -37,7 +37,7 @@ export function Detail({ title, children }: { title: string; children: ReactNode
   );
 }
 
-/** A list of the place's items beside the open one (layout.md#window-regions); the list resizes from 280 to 480. */
+/** A list beside the open item (layout.md#window-regions). The list resizes from 280 to 480. */
 export function ListDetail({ title, list, children }: { title: string; list: ReactNode; children: ReactNode }) {
   const [width, setWidth] = useState(savedWidth);
   const keep = (final: number) => {
@@ -68,10 +68,7 @@ export function ListDetail({ title, list, children }: { title: string; list: Rea
 const STEP = 8;
 const SHIFT_STEP = 40;
 
-/**
- * A region's right edge: drag it, or focus it and press ← →, to resize between `min` and `max`; double-click or Enter
- * resets it. The width is kept once the drag or the key is done.
- */
+/** A list's edge: drag it, or focus it and press ← →. Double-click or Enter resets it. */
 function Resizer({
   width,
   min,
@@ -144,7 +141,7 @@ function Resizer({
   );
 }
 
-/** An open item's text under its bar, at reading width; `gap` spaces its parts as a grid. */
+/** An open item's text at reading width; `gap` spaces its parts as a grid. */
 export function Reading({ gap, children }: { gap?: "gap-4" | "gap-6"; children: ReactNode }) {
   return (
     <div className={`mx-auto w-full max-w-(--layout-reading) px-6 pt-10 pb-24${gap ? ` grid ${gap}` : ""}`}>
@@ -163,7 +160,7 @@ export function ItemMeta({ children }: { children: ReactNode }) {
   return <p className="mt-2 font-mono text-xs text-muted">{children}</p>;
 }
 
-/** A detail's top row, which stays as the page scrolls: where the item is, then its actions. */
+/** A detail's top row, which stays while the page scrolls: the item's path, then its actions. */
 export function DetailBar({ crumb, title, children }: { crumb: ReactNode; title?: string; children?: ReactNode }) {
   return (
     <header className="sticky top-0 flex h-12 shrink-0 items-center gap-2 border-b border-line bg-bg px-4 font-mono text-sm">

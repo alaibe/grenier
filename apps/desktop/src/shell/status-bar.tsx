@@ -11,14 +11,14 @@ import { usePrefs } from "./prefs.ts";
 interface Segment {
   key: string;
   content: ReactNode;
-  /** Where clicking it goes: the matching details or settings. */
+  /** What clicking it opens. */
   open?: () => void;
   title?: string;
 }
 
 /**
- * The bar along the bottom (components/status-bar.md): the lit point, the app, what is going on, each segment opening
- * its details; then the keys that matter for what has the person's attention, unless Quick tips are off.
+ * The bottom bar: what is going on, then the keys that help right now, unless Quick tips are off
+ * (components/status-bar.md).
  */
 export function StatusBar({
   overview,

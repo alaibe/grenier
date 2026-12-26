@@ -15,7 +15,7 @@ export function installRoutes(deps: AdminDeps): Hono {
   const { store } = deps;
   const app = storeConflicts(new Hono());
 
-  /** A search's answer: what skills.sh or the MCP Registry said when it failed. */
+  /** When a search fails, answers with what skills.sh or the MCP Registry said. */
   const searched = async (find: () => Promise<Record<string, unknown>>) => {
     try {
       return Response.json(await find());
@@ -78,7 +78,7 @@ export function installRoutes(deps: AdminDeps): Hono {
     c.json(await rollback(store, deps.where, await found(c.req.param("id")))),
   );
 
-  /** Installs it as the person saw it: a `hash` that is no longer the record's is refused, as nothing they approved. */
+  /** Installs what the person saw: refused when `hash` shows it changed since. */
   app.post("/installs/:id", async (c) => {
     const record = await found(c.req.param("id"));
     const input = await bodyOf(c);

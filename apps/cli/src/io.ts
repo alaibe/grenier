@@ -10,11 +10,11 @@ export interface Io {
   cwd: string;
   out: (line: string) => void;
   err: (line: string) => void;
-  /** How to start this program again, for the daemon: [node, script]. */
+  /** How to start this program again: [node, script]. */
   self: string[];
 }
 
-/** What this machine refuses to do, and why: the admin API answers with it, and a command exits with code 1. */
+/** Something this machine refuses to do, and why. The admin API answers with it; a command exits with code 1. */
 export class Refusal extends Error {
   override name = "Refusal";
 }

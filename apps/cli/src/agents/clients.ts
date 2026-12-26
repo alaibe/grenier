@@ -6,7 +6,7 @@ import { Refusal } from "../io.ts";
 import { readServers, writeServers } from "./toml.ts";
 import type { Agent, AgentCommand, McpClient, ServerEntry, Where } from "./types.ts";
 
-/** Grenier's SessionStart hook's arguments, which also tell it from the person's own hooks. */
+/** The arguments of Grenier's SessionStart hook. They also tell it apart from the person's own hooks. */
 const CONTEXT_COMMAND = ["mcp", "context"];
 
 interface HookGroup {
@@ -27,7 +27,7 @@ const jsonlFiles = (folder: string): string[] =>
         .map((name) => join(folder, name))
     : [];
 
-/** A skill loaded or an MCP server's tool called, as one transcript line records it, or a call that failed. */
+/** A skill or an MCP tool that an agent used, or a call that failed, from one line of its transcript. */
 export type ToolEvent =
   | {
       kind: "call";
@@ -57,7 +57,7 @@ interface ClaudeLine {
 
 const readText = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
-/** A JSON file's object, or an empty one when there is none; refused when it doesn't parse. */
+/** Reads a JSON file's object; empty when there is no file, refused when it isn't valid. */
 export function readJson(path: string): Record<string, unknown> {
   const text = readText(path);
   if (text.trim() === "") return {};
@@ -103,7 +103,7 @@ abstract class JsonClient implements McpClient {
     writeAtomically(this.configPath(where), `${JSON.stringify(config, null, 2)}\n`);
   }
 
-  /** The servers after a change: only an entry it wrote takes this app's shape; the others stay as they were. */
+  /** Rewrites only the entries that changed in this app's format; the others stay as they were. */
   protected changed(
     before: Record<string, ServerEntry>,
     change: (servers: Record<string, ServerEntry>) => void,
@@ -152,7 +152,7 @@ export class ClaudeCode extends JsonClient implements Agent {
     this.write(where, config);
   }
 
-  /** A SessionStart hook running `grenier mcp context`, in place of any Grenier wrote before; other hooks stay. */
+  /** Adds a SessionStart hook that runs `grenier mcp context`. It replaces Grenier's old one and keeps the others. */
   startHook(where: Where, program: string[], env: Record<string, string>): void {
     const path = join(where.home, ".claude", "settings.json");
     const tail = ` ${CONTEXT_COMMAND.join(" ")}`;
@@ -166,7 +166,7 @@ export class ClaudeCode extends JsonClient implements Agent {
       (group.hooks ?? []).some((hook) => typeof hook.command === "string" && hook.command.endsWith(tail));
     hooks.SessionStart = [
       ...(hooks.SessionStart ?? []).filter((group) => !ours(group)),
-      // A resumed session keeps the context it was given.
+      // Not on "resume": that session still has the context it was given.
       { matcher: "startup|clear|compact", hooks: [{ type: "command", command, timeout: 10 }] },
     ];
     settings.hooks = hooks;
@@ -198,7 +198,7 @@ export class ClaudeCode extends JsonClient implements Agent {
   }
 
   routine(prompt: string, mode: RoutineMode): AgentCommand {
-    // Acting, Claude Code's auto mode judges each call; reading, it gets the reading tools alone.
+    // When a run may act, Claude Code's auto mode judges each call; otherwise it only gets the reading tools.
     const tools = acts(mode)
       ? ["--permission-mode", "auto", "--allowedTools", STORE_TOOLS.join(",")]
       : ["--tools", CLAUDE_READS.join(","), "--allowedTools", [...READ_TOOLS, ...STORE_TOOLS].join(",")];
@@ -209,7 +209,10 @@ export class ClaudeCode extends JsonClient implements Agent {
     return jsonlFiles(join(where.home, ".claude", "projects"));
   }
 
-  /** The Skill tool and a slash command load a skill, an `mcp__<server>__<tool>` call uses a server; is_error fails. */
+  /**
+   * The Skill tool or a slash command loads a skill; an `mcp__<server>__<tool>` call uses a server; is_error is a
+   * failure.
+   */
   toolEvents(line: string): ToolEvent[] {
     if (!line.includes('"tool_use"') && !line.includes('"is_error":true') && !line.includes("<command-name>"))
       return [];
@@ -286,7 +289,7 @@ export class Codex implements Agent {
     return args.some((arg) => /developer_instructions\s*=/.test(arg));
   }
 
-  /** Codex reads its base URL and its instructions only from its config, so each goes in as `-c key=value`. */
+  /** Codex takes these only from its config, so each is passed as `-c key=value`. */
   runArgs(args: readonly string[], prompt: string | null, openaiBaseUrl: string): string[] {
     const ownUrl = args.some((arg) => /^openai_base_url\s*=/.test(arg) || /^--config=openai_base_url/.test(arg));
     return [

@@ -41,7 +41,7 @@ const teamOne = async (admin: Admin, type: Kind, wanted: string) =>
 const sharedRows = (entries: SharedState[]) =>
   entries.map((entry) => [entry.id, entry.state, entry.title, firstLine(entry.description)]);
 
-/** What the team's skills and servers have in common: install here, take off, roll back, remove from the team. */
+/** The commands skills and servers of the team share. */
 function installs(type: Kind): Record<string, Command> {
   const find = (admin: Admin, wanted: string) => teamOne(admin, type, wanted);
   return {
@@ -81,18 +81,18 @@ const mySkills = async (admin: Admin) => (await admin<{ skills: LocalSkill[] }>(
 const mySkill = async (admin: Admin, wanted: string) =>
   pick(await mySkills(admin), wanted, "skill", (skill) => skill.name);
 
-/** One of the person's skills, by `<agent>:<name>` or a name only one agent has; else one of the team's. */
+/** One of the person's skills, by `<agent>:<name>` or by name if only one agent has it; else one of the team's. */
 async function anySkill(admin: Admin, wanted: string): Promise<{ mine: LocalSkill } | { team: SharedState }> {
   const mine = named(await mySkills(admin), wanted, (skill) => skill.name);
   if (mine.length > 0) return { mine: await mySkill(admin, wanted) };
   return { team: await teamOne(admin, "Skill", wanted) };
 }
 
-/** A new skill's answer: shared with the team, which names it, or written here. */
+/** What to say after making a skill; only a shared one's answer has a title. */
 const skillMade = (verb: string) => (answer: { id: string; title?: string }) =>
   answer.title ? `Shared ${answer.title} with the team` : `${verb} ${answer.id}`;
 
-/** A new server's answer: shared with the team, which names it, or added here. */
+/** What to say after adding a server; only a shared one's answer has a title. */
 const serverAdded = (answer: { id: string; title?: string }) =>
   answer.title
     ? `Shared ${answer.title}: each person installs it, with their own keys`

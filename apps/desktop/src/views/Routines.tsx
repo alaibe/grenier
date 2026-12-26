@@ -41,7 +41,7 @@ const WHEN: [string, string][] = [
 /** What the form starts from: the routine being changed, a template, or nothing. */
 type Start = Partial<Pick<RoutineView, "title" | "prompt" | "schedule" | "agent" | "mode" | "limit">>;
 
-/** A routine's name, text, schedule, agent and mode: a new one, from a template if picked, or one changed in place. */
+/** The form for a new routine, from a template if picked, or to change one. */
 function RoutineForm({
   routine,
   done,

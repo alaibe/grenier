@@ -36,7 +36,7 @@ const titleOf = (file: InstructionFile) =>
     ? `${file.project} / ${file.name}`
     : `${file.group === "every" ? "Every project" : "Grenier"} / ${file.name}`;
 
-/** One file in the live-preview editor; a save names the version it started from, so it never writes over an agent's. */
+/** Edits one file. A save names the version it started from, so it never overwrites an agent's change. */
 function InstructionEditor({ file, changed }: { file: InstructionFile; changed: () => void }) {
   const loadText = useCallback(
     () => api<InstructionText>(`/instructions/one?id=${encodeURIComponent(file.id)}`),
@@ -129,7 +129,7 @@ function InstructionEditor({ file, changed }: { file: InstructionFile; changed: 
   );
 }
 
-/** The instructions agents read, CLAUDE.md and AGENTS.md: every project's own, and each project's in the work folder. */
+/** The CLAUDE.md and AGENTS.md files agents read: those for every project, and each project's in the work folder. */
 export function Instructions({ item, go }: ViewProps) {
   const files = useLoad(load);
   const [unfolded, fold] = useFolding(closedFirst);
@@ -176,7 +176,7 @@ export function Instructions({ item, go }: ViewProps) {
     },
   ];
   const open = (id: string) => Boolean(query) || unfolded(id);
-  // Opening a file opens its project's folder, and closes nothing.
+  // Opening a file also opens its project's folder.
   useEffect(() => {
     if (item?.startsWith("project/")) fold(`projects/${item.split("/")[1]}`, true);
   }, [item, fold]);

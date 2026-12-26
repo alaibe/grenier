@@ -29,7 +29,7 @@ export function daemonAdmin(io: Io): Admin {
   };
 }
 
-/** A route's answer, or what it refused: a conflict names the page that changed meanwhile. */
+/** A route's answer. An error becomes a refusal; a conflict says the page changed meanwhile. */
 export function answerOf<T>(status: number, body: unknown): T {
   const answer = (body ?? {}) as { error?: string; conflict?: unknown };
   if (status >= 400) {
@@ -51,7 +51,7 @@ interface Option {
   multiple?: boolean;
 }
 
-/** A command: the words after `grenier`, what it takes, what it does, and how its answer reads. */
+/** A command of `grenier`: its usage, what it does and how to show its answer. */
 export interface Command {
   usage: string;
   summary: string;
@@ -147,7 +147,7 @@ export function splitPair(pair: string): [string, string] {
   return [pair.slice(0, at), pair.slice(at + 1)];
 }
 
-/** `NAME=value` pairs; with `empty`, `NAME=` stands for null, which removes it. */
+/** `NAME=value` pairs. With `empty`, `NAME=` gives null, which removes the name. */
 export function pairs(given: unknown, empty = false): Record<string, string | null> {
   return Object.fromEntries(
     strings(given).map((pair) => {
@@ -165,8 +165,8 @@ export function textFrom(source: string): string {
 }
 
 /**
- * A text to write: from `--<flag> <file>` or `-` for stdin, else edited in $VISUAL or $EDITOR from what it is now. An
- * editor left without a change gives back null.
+ * Text from `--<flag> <file>`, or from stdin for `-`; without the flag, opens $VISUAL or $EDITOR on the current text.
+ * Null when the person changes nothing.
  */
 export function edited(io: Io, given: unknown, current: string, flag: string): string | null {
   if (typeof given === "string") return textFrom(given);
@@ -185,16 +185,13 @@ export function edited(io: Io, given: unknown, current: string, flag: string): s
   }
 }
 
-/** The items that go by a word: the one with it as its id, else those with it as their name. */
+/** Finds items by id, else by name. */
 export function named<T extends { id: string }>(items: T[], wanted: string, name: (item: T) => string): T[] {
   const byId = items.find((item) => item.id === wanted);
   return byId ? [byId] : items.filter((item) => name(item).toLowerCase() === wanted.toLowerCase());
 }
 
-/**
- * A text an edit changes, as `edited` gives it, unless the command changes only other things: then undefined, and the
- * editor stays closed.
- */
+/** Like `edited`, but undefined, with the editor closed, when the command only changes other things. */
 export function editedUnless(
   io: Io,
   flags: Context["flags"],
@@ -206,7 +203,7 @@ export function editedUnless(
   return elsewhere && flags[flag] === undefined ? undefined : edited(io, flags[flag], current, flag);
 }
 
-/** One of a list, by its id or else its name: refused when none or several go by it. */
+/** Finds one item by id or name; refused when there is none or several. */
 export function pick<T extends { id: string }>(items: T[], wanted: string, what: string, name: (item: T) => string): T {
   const found = named(items, wanted, name);
   if (found.length === 1) return found[0] as T;

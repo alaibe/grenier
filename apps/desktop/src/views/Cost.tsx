@@ -184,7 +184,7 @@ function Sessions({ rows }: { rows: SessionRow[] }) {
   );
 }
 
-/** The sessions the loop guard paused: their requests wait until they are resumed, or time out. */
+/** Sessions paused for repeating themselves: their requests wait until resumed, or time out. */
 function Paused({ changed }: { changed: () => void }) {
   const { data, error, reload } = useLoad(loadPaused);
   const action = useAction(() => {

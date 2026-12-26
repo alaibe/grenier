@@ -7,7 +7,7 @@ import { Refusal } from "./io.ts";
 import { SETUP_SKILL } from "./setup-skill.ts";
 import { writeSkill } from "./skill-files.ts";
 
-/** The same program at a PATH entry that survives upgrades, in place of a versioned path such as Homebrew's Cellar. */
+/** The program's path on PATH, which stays the same after an upgrade; Homebrew's Cellar path has the version in it. */
 function stableProgram(program: string, searchPath: string | undefined): string {
   let real: string;
   try {
@@ -37,8 +37,8 @@ export function connected(client: McpClient, where: Where): boolean {
 }
 
 /**
- * Adds Grenier's MCP server to an app on this computer, with a token of its own; adding it again replaces the token.
- * An agent also gets the skill that sets up the knowledge base, Grenier's own, written again each time.
+ * Adds Grenier's MCP server to an app, with a new token each time. An agent also gets Grenier's setup skill for the
+ * knowledge base.
  */
 export async function connectApp(store: Store, client: McpClient, scopes: string[], where: Where): Promise<string> {
   const [self = process.execPath, ...prefix] = where.self;
@@ -53,7 +53,7 @@ export async function connectApp(store: Store, client: McpClient, scopes: string
     args: [...prefix, "mcp", "serve"],
     env: { GRENIER_CLIENT_TOKEN: token, ...homes },
   });
-  // The config must be readable, and the folders known, before the old token goes: a failure leaves the app working.
+  // Check the config and the folders before revoking the old token, so the app still works if this fails.
   client.servers(where);
   try {
     resolveScopes(scopes);
@@ -67,7 +67,7 @@ export async function connectApp(store: Store, client: McpClient, scopes: string
   });
   if (isAgent(client)) {
     writeSkill(join(client.skillsDir(where), "grenier-setup"), { "SKILL.md": SETUP_SKILL });
-    // Agents skip a call to a deferred tool, but not the context a hook gives them.
+    // Agents don't always load a deferred tool, but they do read what a hook gives them.
     client.startHook?.(where, [command, ...prefix], homes);
   }
   return client.configPath(where);

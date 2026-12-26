@@ -58,7 +58,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
                     .unwrap_or_default();
                 Err(message.to_string())
             });
-            // A failure is often the database being created by the daemon at the same moment: try again soon.
+            // It often fails while the daemon creates the database: try again soon.
             let (lines, wait) = match output {
                 Ok(output) => {
                     let lines = output.lines().filter(|line| !line.trim().is_empty());

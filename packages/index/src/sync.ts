@@ -97,7 +97,7 @@ export interface SyncResult {
   unopened: number;
 }
 
-/** A change as the team store takes it, or null while it waits: a Me page sealed, one leaving Me in the clear. */
+/** A change ready for the team store: encrypted in Me, in the clear when it leaves Me. Null while it has to wait. */
 export async function teamChange(
   deps: { store: Store; personalKey: string | null },
   change: { changed: readonly string[]; record: Record<string, unknown> },
@@ -106,7 +106,7 @@ export async function teamChange(
   let changed = [...change.changed];
   const everything = () => [...new Set([...changed, ...SEALED_PARTS, "sealed"])];
   const { top } = record;
-  // Without its top folder, a change could be a `me` record leaving unsealed: it stays here.
+  // Without its top folder, this could be a `me` record about to leave unencrypted: keep it here.
   if (typeof top !== "string") return null;
   if (top === "me") {
     if (!deps.personalKey) return null;
@@ -115,7 +115,7 @@ export async function teamChange(
       record: await sealRecord(deps.personalKey, record),
     };
   }
-  // Out of `me`, the team store holds only the sealed copy: every part goes again, in the clear.
+  // It left `me`, and the team store only has the encrypted copy: send every part again, in the clear.
   if (changed.includes("top")) {
     record = { ...record, sealed: null };
     changed = everything();
@@ -171,7 +171,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncResult> {
       const local = await store.records.get(applied.recordId);
       if (local && local.version < applied.version) await store.records.setVersion(applied.recordId, applied.version);
     }
-    // This machine checks the same rules before every write: what the team store still refuses is dropped.
+    // Drop what the team store refuses: this machine already checked the same rules before each write.
     await store.outbox.remove([...answer.applied, ...answer.refused].map((change) => change.id));
     for (const refused of answer.refused) {
       const entry = entries.find((candidate) => candidate.id === refused.id);
@@ -183,7 +183,7 @@ export async function syncOnce(deps: SyncDeps): Promise<SyncResult> {
 
   let cursor = Number((await store.state.get("team_cursor")) ?? 0);
   const waiting = new Set((await store.outbox.list()).map((entry) => entry.recordId));
-  // The cursor moves past a Me page this machine cannot open: the ids stay, so Settings can say so until it can.
+  // Keep the ids of Me pages this machine can't open, as the cursor moves past them: Settings shows them until it can.
   const unopened = new Set(await unopenedIds(store));
   for (;;) {
     const page = await teamApi<{
@@ -243,7 +243,9 @@ export async function unopenedCount(store: Store): Promise<number> {
   return (await unopenedIds(store)).length;
 }
 
-/** After the personal key changed: Me goes out again sealed with it, and the pull starts over for the pages skipped. */
+/**
+ * After the personal key changed: sends Me again, encrypted with it, and pulls from the start for the pages skipped.
+ */
 export async function rekeyed(store: Store): Promise<void> {
   const now = Date.now();
   const waiting = new Set((await store.outbox.list()).map((entry) => entry.recordId));
@@ -315,8 +317,8 @@ async function pushUsage(deps: SyncDeps): Promise<void> {
 }
 
 /**
- * A person's save from the editor: a Team page goes straight to the team store once it speaks this Grenier's
- * protocol, where a field changed since `baseVersion` comes back as a conflict; anything else, or offline, waits here.
+ * A person's save from the editor. A Team page goes straight to the team store, which reports a conflict when a field
+ * changed since `baseVersion`. Anything else waits here, as does a Team page when offline or the store is outdated.
  */
 export async function save(
   deps: StoreDeps & { team: TeamClient | null; personalKey: string | null },

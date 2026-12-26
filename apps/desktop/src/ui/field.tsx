@@ -10,7 +10,7 @@ interface FieldIds {
 
 const FieldContext = createContext<FieldIds | null>(null);
 
-/** Up to three words, a label is the mono label role; longer ones stay in sentence case (input.md#anatomy). */
+/** Labels of up to three words are in mono, longer ones in sentence case (input.md#anatomy). */
 const labelClass = (label: string) => (label.trim().split(/\s+/).length > 3 ? "label label-long" : "label");
 
 /** A label above its control, then the help that says what to type (components/input.md). */
@@ -39,15 +39,12 @@ function useField() {
 
 type Plain<T extends "input" | "textarea" | "select"> = Omit<ComponentProps<T>, "className" | "style">;
 
-/** `mono` for what is code, an ID, a key, a path or an amount. */
+/** `mono` is for code, an ID, a key, a path or an amount. */
 export function Input({ mono = false, ...props }: Plain<"input"> & { mono?: boolean }) {
   return <input className={mono ? "input input-mono" : "input"} {...useField()} {...props} />;
 }
 
-/**
- * An item's name, typed where it reads: the item name's type with no box, the focus ring while it has focus. The
- * system has no component for it; `aria-label` names it, as it has no label above.
- */
+/** An item's name, edited in place with no box. It has no label above, so `aria-label` names it. */
 export function TitleInput(props: Omit<Plain<"input">, "type"> & { "aria-label": string }) {
   return <input className="title-input" type="text" {...props} />;
 }
@@ -69,10 +66,7 @@ export function Select(props: Plain<"select">) {
   );
 }
 
-/**
- * The search field: its icon, its key, Esc to clear then leave. `live` filters as you type (↓ moves into the
- * results); otherwise Enter sends the words.
- */
+/** The search field. `live` filters as you type, and ↓ moves into the results; otherwise Enter sends the words. */
 export function SearchField({
   label,
   keys = "/",

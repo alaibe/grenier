@@ -360,7 +360,8 @@ pub async fn post(endpoint: &str, agent: &str, body: &Value) -> reqwest::Result<
     Ok(())
 }
 
-/// The page's `{ screen, width, height }`, read whole so that any other field is refused; fire and forget.
+/// Reads the page's whole `{ screen, width, height }`, so that any other field is refused, and sends it without
+/// waiting.
 #[tauri::command(async)]
 pub fn usage_page_view(request: Request<'_>, usage: State<'_, Usage>) -> Result<(), String> {
     let InvokeBody::Json(args) = request.body() else {

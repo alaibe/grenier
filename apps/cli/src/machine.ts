@@ -20,7 +20,7 @@ export interface Probes {
 const run = async (command: string, args: string[]) =>
   (await promisify(execFile)(command, args, { timeout: 5000, encoding: "utf8" })).stdout;
 
-/** The probes of this system: pmset and ioreg on macOS, /sys and xprintidle on Linux. */
+/** How each system answers: pmset and ioreg on macOS, /sys and xprintidle on Linux. */
 export function systemProbes(platform: NodeJS.Platform = process.platform): Probes {
   return {
     async pluggedIn() {
@@ -87,7 +87,7 @@ export function withinHours(hours: string, hour: number): boolean {
   return from < to ? hour >= from && hour < to : hour >= from || hour < to;
 }
 
-/** Whether every rule the person set holds now, and how much room there is. */
+/** Whether this machine may take a run by its person's rules, and how much room it has. */
 export async function availability(rules: Config["machine"], probes: Probes, running: boolean): Promise<Availability> {
   const reasons: string[] = rules.workdir ? [] : ["no work folder: set it in Settings"];
   const [plugged, idle, memory] = await Promise.all([probes.pluggedIn(), probes.idleSeconds(), probes.memory()]);

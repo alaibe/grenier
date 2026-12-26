@@ -14,7 +14,7 @@ import { Notice, Problem } from "../ui/notice.tsx";
 import { Status } from "../ui/tag.tsx";
 import type { TreeNode } from "../ui/tree.tsx";
 
-/** The team's skills or servers and how this machine stands with each; none outside a team. */
+/** The team's skills or servers, and whether each is installed here; none without a team. */
 export function useShared(type: SharedState["type"], inTeam: boolean) {
   const load = useCallback(
     () =>
@@ -28,7 +28,7 @@ export function useShared(type: SharedState["type"], inTeam: boolean) {
   return useLoad(load);
 }
 
-/** The Team group of a list: its entries, each with whether it is installed here; an admin's adds beside it. */
+/** The Team part of a list; `actions` is for an admin's adds. */
 export function teamGroup(entries: SharedState[], icon: LucideIcon, actions: ReactNode | undefined): TreeNode {
   return {
     id: "team/",
@@ -46,8 +46,8 @@ export function teamGroup(entries: SharedState[], icon: LucideIcon, actions: Rea
 }
 
 /**
- * What a team skill's or server's page offers this machine: install it or approve its update, uninstall it, roll it
- * back, and, for an admin, remove it from the team. `askKeys` asks for the keys a server needs before it installs.
+ * What this machine can do with a team skill or server: install, update, roll back, uninstall and, for an admin, remove
+ * it from the team. `askKeys` asks for a server's keys before it installs.
  */
 export function sharedEntryParts({
   entry,
@@ -61,16 +61,16 @@ export function sharedEntryParts({
   askKeys,
 }: {
   entry: SharedState;
-  /** The version the page shows: Install installs that one, or is refused when it changed since. */
+  /** The version on the page. Install takes that one, and is refused if it changed since. */
   shown: RecordFull;
   admin: boolean;
   action: ReturnType<typeof useAction>;
   ask: ReturnType<typeof useConfirm>["ask"];
   /** After an admin removed it from the team. */
   removed: () => void;
-  /** After Install was refused: the page loads the version there is now. */
+  /** Install was refused: the page loads the current version. */
   stale: () => void;
-  /** Install is the page's Primary; not when the page's own Save is. */
+  /** Whether Install is the page's main button; false when Save is. */
   primary: boolean;
   askKeys?: () => void;
 }) {
@@ -89,7 +89,7 @@ export function sharedEntryParts({
     void action.run("remove", async () => {
       await api(`/installs/${entry.id}`, { method: "DELETE" });
       const text = `Uninstalled ${entry.title} from this machine`;
-      // A server's keys went with it: installing it again asks for them.
+      // A server's keys are gone with it, so installing it again asks for them.
       return entry.credentials.length === 0 ? { text, undo: () => install() } : text;
     });
   const items: MenuItem[] = [
@@ -177,7 +177,7 @@ export function sharedEntryParts({
   return { install, buttons, items, notice, commands };
 }
 
-/** Asks for the keys a server needs, one password field each; they go only into this person's agents' configs. */
+/** Asks for the keys a server needs. They go only into this person's agents' configs. */
 export function KeysDialog({
   title,
   action,

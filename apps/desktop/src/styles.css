@@ -8,7 +8,7 @@
 @import "./laibe/tailwind.css";
 @import "./laibe/components.css" layer(components);
 
-/* Below: only the shell's layout, and what Grenier draws that the system has no component for. */
+/* Below: only the shell's layout, and what the system has no component for. */
 
 @theme {
   --breakpoint-*: initial;
@@ -95,7 +95,7 @@
     outline: none;
   }
 
-  /* A region's right edge: a 4px hit area that shows a 1px accent line on hover and on focus. */
+  /* A region's right edge: 4px to grab, with a 1px accent line on hover and on focus. */
   .resizer {
     position: absolute;
     inset: 0 calc(var(--layout-resize-handle) / -2) 0 auto;
@@ -111,7 +111,7 @@
     background: var(--accent);
   }
 
-  /* An item's name as its own field (TitleInput): the name's type, no box; focus keeps the system's ring. */
+  /* An item's name as a field (TitleInput): no box, but focus keeps the system's ring. */
   .title-input {
     width: 100%;
     padding: 0;
@@ -144,13 +144,13 @@
     opacity: 1;
   }
 
-  /* A tree's folder a dragged row would drop into: dashed for a place to drop (foundations/shape.md), as the sidebar's. */
+  /* The folder a dragged row would drop into: dashed, as in the sidebar (foundations/shape.md). */
   .row[data-drop] {
     outline: 1px dashed var(--accent);
     outline-offset: -1px;
   }
 
-  /* Loading: blocks in hover, the shape of the content, no shimmer (patterns/empty-and-loading.md). */
+  /* Loading blocks in the shape of the content, with no shimmer (patterns/empty-and-loading.md). */
   .skeleton {
     display: block;
     height: 12px;
@@ -179,7 +179,7 @@
     color: var(--danger);
   }
 
-  /* The cost chart's bars: the key series in the accent, the one it is compared with in muted. */
+  /* The cost chart's bars: the main series in the accent, the other in muted. */
   .chart-bar-key {
     fill: var(--accent);
   }

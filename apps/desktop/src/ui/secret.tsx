@@ -4,7 +4,7 @@ import { Button } from "./button.tsx";
 import { Field, Input } from "./field.tsx";
 import { useToast } from "./toast.tsx";
 
-/** A key or a link shown once, to copy; where the clipboard refuses, it is selected for the keyboard. */
+/** A key or a link shown once, to copy. If the clipboard refuses, it is selected to copy by hand. */
 export function Secret({ label, value, help }: { label: string; value: string; help?: string }) {
   const field = useRef<HTMLInputElement>(null);
   const toast = useToast();

@@ -1,20 +1,20 @@
 import type { LucideIcon } from "lucide-react";
 import type { Shortcut } from "../ui/keys.ts";
 
-/** Where a hint shows when no layer, chord or field has the person's attention (components/status-bar.md#hints). */
+/** Where a hint shows when nothing else has the person's attention (components/status-bar.md#hints). */
 export type HintPlace = "list" | "item";
 
-/** An action of the app: what the palette lists, a key runs, the status bar hints, `?` shows (patterns/keyboard.md). */
+/** An action of the app, for the palette, the keys, the status bar and `?` (patterns/keyboard.md). */
 export interface Command {
   id: string;
   /** Sentence case, a verb first: "New page", "Sync now". */
   label: string;
   icon?: LucideIcon;
   keys?: Shortcut;
-  /** More keys that do the same, not drawn: ↓ beside J. */
+  /** More keys for the same action, not shown: ↓ beside J. */
   also?: Shortcut[];
   group?: "Actions" | "Go to";
-  /** Its hint in the status bar; `keys` draws something else than its own keys there (J K for move). */
+  /** Its hint in the status bar; `keys` shows other keys than its own there (J K for move). */
   hint?: { in: HintPlace; says: string; keys?: Shortcut; order?: number };
   /** Kept out of the palette: moving through a list, closing what is open. */
   hidden?: boolean;
@@ -38,7 +38,7 @@ export type Attention =
   | { kind: "item" }
   | { kind: "list" };
 
-/** Who registered a set: the shell, for every screen, or the current screen, whose commands win on the same id. */
+/** Who registered commands: the shell, or the current screen, which wins on the same id. */
 export type Scope = "shell" | "screen";
 
 const SCOPES: Scope[] = ["shell", "screen"];
@@ -46,11 +46,11 @@ const SCOPES: Scope[] = ["shell", "screen"];
 export interface Layer {
   kind: "dialog" | "palette";
   hints: Hint[];
-  /** Its own keys, wherever focus is: true when it took the key. */
+  /** Gets every key press; returns true when it used the key. */
   key?: (chord: string) => boolean;
 }
 
-/** One store for every command, layer and pending chord; the shell, the palette, the bar and `?` read it. */
+/** Every command, open layer and pending key sequence, for the shell, the palette, the status bar and `?`. */
 export class Registry {
   #sets = new Map<symbol, { scope: Scope; commands: Command[] }>();
   #layers: Layer[] = [];
@@ -75,7 +75,7 @@ export class Registry {
     for (const listener of this.#listeners) listener();
   }
 
-  /** Registers or replaces an owner's set, which keeps its place among the others. */
+  /** Adds an owner's commands, or replaces them in the same position. */
   set(owner: symbol, commands: Command[], scope: Scope = "screen") {
     this.#sets.set(owner, { scope, commands });
     this.#emit();
@@ -106,10 +106,7 @@ export class Registry {
     return this.#state;
   }
 
-  /**
-   * A key press while a dialog or the palette is open: true when the top layer took it, false when it waits, null
-   * when there is no layer or it is ⌘K, which the palette's command answers from anywhere.
-   */
+  /** Offers a key to the open dialog or palette: true if it used it, false if not; null for ⌘K or when none is open. */
   layerKey(chord: string): boolean | null {
     const layer = this.layer;
     if (!layer || chord === "mod+k") return null;
@@ -127,7 +124,7 @@ export class Registry {
     this.#emit();
   }
 
-  /** The command a key press runs: the highest priority, then the screen's over the shell's, then the latest registered. */
+  /** The command for a key press: highest priority, then the screen's over the shell's, then the latest registered. */
   find(chord: string): Command | undefined {
     let found: Command | undefined;
     for (const command of this.#commands) {

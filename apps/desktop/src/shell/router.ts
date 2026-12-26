@@ -20,7 +20,7 @@ export function href(route: Route): string {
   return `#${route.place}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
 }
 
-/** The entries of this window's history: each knows its index, so back and forward know when they can go. */
+/** Each history entry knows its index, so back and forward know when they can go. */
 interface Entry {
   index: number;
 }
@@ -28,8 +28,7 @@ interface Entry {
 const indexOf = (state: unknown) => (state as Entry | null)?.index;
 
 /**
- * Places and items live in the URL's hash, in the window's own history: links open them, and back and forward
- * (⌘[ ⌘], the mouse's buttons) go through them.
+ * The place and item are in the URL's hash, so links open them and back and forward (⌘[ ⌘], the mouse's buttons) work.
  */
 export function useRouter() {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
@@ -42,7 +41,7 @@ export function useRouter() {
     if (indexOf(window.history.state) === undefined) window.history.replaceState({ index: 0 } satisfies Entry, "");
     const follow = () => {
       let at = indexOf(window.history.state);
-      // A link followed by the browser itself: it becomes the newest entry.
+      // The browser followed a link itself: make it the newest entry.
       if (at === undefined) {
         at = current.current + 1;
         window.history.replaceState({ index: at } satisfies Entry, "");

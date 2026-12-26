@@ -1,4 +1,4 @@
-/** Grenier's icon (src-tauri/icons/icon.svg), flat: no gradient, glow or frame, for small sizes. */
+/** Grenier's icon (src-tauri/icons/icon.svg) for small sizes: no gradient, glow or frame. */
 export function Mark() {
   return (
     <svg width={20} height={20} viewBox="0 0 512 512" aria-hidden="true">
@@ -12,7 +12,7 @@ export function Mark() {
   );
 }
 
-/** The attic window, Grenier's lit point: white-hot in the accent's glow, its bars cut in the icon's tile colour. */
+/** Grenier's lit point: the attic window, glowing. */
 export function LitPoint({ size = 48 }: { size?: number }) {
   return (
     <svg className="empty-lit" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">

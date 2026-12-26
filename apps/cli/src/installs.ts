@@ -20,12 +20,12 @@ const slug = (name: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 60) || "shared";
 
-/** The folder or server name a shared skill or server installs under, in each agent: its own name. */
+/** The folder or server name it installs under. */
 export const installedName = (record: Pick<FullRecord, "title">) => slug(record.title);
 
 /**
- * Installs a shared skill or server and pins its hash, so a later change waits for approval again. A server's keys
- * are those just entered, else the ones its entry holds already.
+ * Installs a shared skill or server and records its hash, so a later change needs approval again.
+ * Its keys are those just entered, else the ones already in the agent's config.
  */
 export async function install(
   store: Store,
@@ -136,7 +136,7 @@ export async function sharedList(store: Store): Promise<SharedState[]> {
   return out;
 }
 
-/** Removes the skills and servers installed here that the team retired: no list shows them any more. */
+/** Uninstalls what the team retired, as no list shows it any more. */
 export async function removeRetired(store: Store, where: Where): Promise<string[]> {
   const done: string[] = [];
   for (const approval of await store.approvals.list()) {
@@ -149,13 +149,13 @@ export async function removeRetired(store: Store, where: Where): Promise<string[
   return done;
 }
 
-/** A skill shared with the team, from its files: a new version when one of its name is there already. */
+/** Shares a skill with the team, or a new version of the one with the same name. */
 export async function shareSkill(deps: StoreDeps, skill: SkillFiles): Promise<SharedNow> {
   const shared = await share(deps, { type: "Skill", title: skill.name, body: "", fields: { files: skill.files } });
   return { ...shared, title: skill.name };
 }
 
-/** A server shared with the team, with the names of the keys each person enters. */
+/** Shares a server with the team. It carries the names of the keys each person enters, not their values. */
 export async function shareServer(
   deps: StoreDeps,
   title: string,
@@ -165,7 +165,7 @@ export async function shareServer(
   return { ...(await share(deps, { type: "McpServer", title, body: description, fields })), title };
 }
 
-/** Writes a Skill or McpServer record to the Team folder, or a new version of the one with the same title. */
+/** Writes a skill or server to Team, or a new version of the one with the same title. */
 export async function share(
   deps: StoreDeps,
   input: { type: Shared; title: string; body: string; fields: Record<string, unknown> },

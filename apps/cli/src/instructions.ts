@@ -8,7 +8,7 @@ import { agentTextPath, GRENIER_TEXTS } from "./agent-texts.ts";
 import { AGENTS, type Where } from "./agents/index.ts";
 import { isDir, Refusal } from "./io.ts";
 
-/** The files a project's agents read: Claude Code's, everyone else's, and Claude Code's kept out of git. */
+/** What agents read in a project: Claude Code's file, the other agents', and Claude Code's one kept out of git. */
 const PROJECT_FILES = ["CLAUDE.md", "AGENTS.md", "CLAUDE.local.md"] as const;
 
 /** Where the instructions files are: the work folder's projects, each agent's home and Grenier's own folder. */
@@ -30,7 +30,7 @@ function projects(workdir: string): string[] {
     .sort((a, b) => a.localeCompare(b));
 }
 
-/** Every instructions file agents read here, whether it exists yet or not, and the texts Grenier gives them. */
+/** Every instructions file agents can read here, even if it doesn't exist yet, and Grenier's own texts. */
 export function instructionFiles(places: Places): InstructionFile[] {
   const file = (id: string, name: string, group: InstructionFile["group"], project: string | null, path: string) => ({
     id,
@@ -56,14 +56,14 @@ export function instructionFiles(places: Places): InstructionFile[] {
   ];
 }
 
-/** The path of a file by its id: only the files the list names, never another path. */
+/** A file's path by its id. Only listed files have one, so no other path can be reached. */
 function pathOf(places: Places, id: string): string {
   const file = instructionFiles(places).find((entry) => entry.id === id);
   if (!file) throw new Refusal(`there is no instructions file ${id}`);
   return file.path;
 }
 
-/** A file's text; for one of Grenier's texts not changed yet, Grenier's own, with no hash. */
+/** A file's text. One of Grenier's texts the person hasn't changed has no hash. */
 export async function readInstructions(places: Places, id: string): Promise<InstructionText> {
   const path = pathOf(places, id);
   if (!existsSync(path)) {
@@ -74,7 +74,7 @@ export async function readInstructions(places: Places, id: string): Promise<Inst
   return { text, hash: await sha256(text) };
 }
 
-/** Writes a file, or makes it, unless it changed since it was read: `hash` is what the person started from. */
+/** Writes a file unless it changed since it was read: `hash` is of the text the person started from. */
 export async function writeInstructions(
   places: Places,
   id: string,
@@ -89,7 +89,7 @@ export async function writeInstructions(
   return { text, hash: await sha256(text) };
 }
 
-/** Puts back the text Grenier ships, for one of its texts: the person's version goes. */
+/** Deletes the person's version of one of Grenier's texts, so Grenier's own is back. */
 export function resetInstructions(places: Places, id: string): void {
   if (!id.startsWith("grenier/")) throw new Refusal("only a text Grenier gives agents goes back to Grenier's own");
   rmSync(pathOf(places, id), { force: true });

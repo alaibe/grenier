@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 /**
- * Dense data in columns (components/table.md): a sticky header in the label role, 32 rows, numbers in mono on the
- * right (`num mono` on their cells), a totals row in `foot`. Its header sticks to the region that scrolls.
+ * Dense data in columns (components/table.md): put `num mono` on number cells, and totals in `foot`.
+ * The header sticks to the region that scrolls.
  */
 export function Table({
   label,
@@ -30,7 +30,7 @@ export function Table({
   );
 }
 
-/** A row's actions, shown on hover and focus at its right end. */
+/** A row's actions at its right end, shown on hover and focus. */
 export function RowActions({ children }: { children: ReactNode }) {
   return (
     <td className="w-px">

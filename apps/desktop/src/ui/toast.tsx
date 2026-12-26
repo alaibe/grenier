@@ -7,7 +7,7 @@ import { Status } from "./tag.tsx";
 export interface ToastInput {
   text: string;
   kind?: "ok" | "info";
-  /** Puts back what the action did; the toast then offers Undo and ⌘Z. */
+  /** Reverts the action; the toast then offers Undo and ⌘Z. */
   undo?: () => void;
 }
 

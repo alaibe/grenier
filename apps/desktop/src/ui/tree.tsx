@@ -4,9 +4,9 @@ import { store, stored } from "../storage.ts";
 
 export interface TreeNode {
   id: string;
-  /** What typing a letter and screen readers go by. */
+  /** Read by screen readers, and found by typing its first letter. */
   name: string;
-  /** The title, when it shows more than the name: an input to rename it. */
+  /** Shown instead of the name, such as an input to rename it. */
   title?: ReactNode;
   icon?: LucideIcon;
   /** A top of the tree, named in the label role. */
@@ -26,7 +26,7 @@ interface Shown {
   parent: string | null;
 }
 
-/** The rows a tree shows, in order: every node whose folders are all open. */
+/** The rows a tree shows, in order: those whose folders are all open. */
 export function visibleRows(
   nodes: TreeNode[],
   open: (id: string) => boolean,
@@ -39,10 +39,10 @@ export function visibleRows(
   ]);
 }
 
-/** Moving rows by dragging them: what may move, and which row a drop over another lands in. */
+/** Moving rows by dragging them. */
 export interface TreeDrag {
   can: (node: TreeNode) => boolean;
-  /** The folder a drop of `dragged` over `over` goes into, or null where it can't. */
+  /** The folder that `dragged` goes into when dropped on `over`, or null where it can't go. */
   into: (dragged: string, over: TreeNode) => string | null;
   drop: (dragged: string, into: string) => void;
 }
@@ -50,8 +50,8 @@ export interface TreeDrag {
 const DRAGGED = "application/x-grenier-tree";
 
 /**
- * Folders and their items as one-line rows (components/row.md): the selected one in accent-soft with its bar, glowing
- * while the tree has focus. J/K or ↓/↑ move, → opens a folder or goes in, ← closes it or goes up, Enter opens.
+ * Folders and their items as rows (components/row.md). J/K or ↓/↑ move, → opens a folder or goes in, ← closes it or
+ * goes up, Enter opens.
  */
 const closed = () => false;
 
@@ -68,7 +68,7 @@ export function Tree({
   label: string;
   nodes: TreeNode[];
   selected: string | null;
-  /** Which folders show what they hold; a flat list leaves it out. */
+  /** Whether a folder is open; a flat list leaves it out. */
   open?: (id: string) => boolean;
   /** The selection moved to a row, by key or by click. */
   onSelect: (node: TreeNode) => void;
@@ -215,8 +215,8 @@ export function Tree({
 }
 
 /**
- * Which folders show what they hold: each starts open unless `closedFirst` says otherwise. Kept in this window only,
- * or under `storageKey` for the next time the app opens.
+ * Which folders are open: all at first, except those `closedFirst` names. Remembered after the app closes only with a
+ * `storageKey`.
  */
 export function useFolding(
   closedFirst: (id: string) => boolean = () => false,

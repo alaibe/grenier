@@ -78,7 +78,7 @@ export function workRoutes(app: TeamApp, team: TeamData): void {
         .from(claims)
         .where(and(eq(claims.taskId, task), eq(claims.deviceId, device), gte(claims.leasedUntil, Date.now())))
         .get() !== undefined;
-    // A task's run lets a member write that task's run fields, so only the machine holding the task starts one.
+    // Starting a task's run lets a member write its run fields, so only the machine holding the task may.
     if (!known && taskId !== null && !holds(taskId)) return problem(409, "this machine does not hold the task");
     const { status } = run;
     const ended = { status, endedAt: run.endedAt ?? null, actions: run.actions, cost: run.cost };
@@ -204,7 +204,7 @@ function offer(team: TeamData, device: Device): { task: StoredRecord; routine: S
   return null;
 }
 
-/** Each running routine's next scheduled run, and the alarm set for the soonest: a paused one has none. */
+/** Saves when each routine next runs, and sets the alarm for the soonest. A paused one has none. */
 export async function schedule(team: TeamData): Promise<void> {
   const { db } = team;
   const now = Date.now();
@@ -247,7 +247,7 @@ export async function schedule(team: TeamData): Promise<void> {
   else await team.storage.deleteAlarm();
 }
 
-/** Files the task of each scheduled routine that is due, unless the last one it filed is still waiting. */
+/** Adds a task for each scheduled routine that is due, unless its last one is still waiting. */
 export async function fileDue(team: TeamData): Promise<void> {
   const { db } = team;
   const now = Date.now();
@@ -277,7 +277,7 @@ export async function fileDue(team: TeamData): Promise<void> {
   await schedule(team);
 }
 
-/** A routine's task, filed by the store itself when its schedule falls due, named after the routine and the time. */
+/** Adds a routine's task when its schedule is due, named after the routine and the time. */
 function file(team: TeamData, routine: StoredRecord, at: number): void {
   const now = Date.now();
   const when = `, ${new Date(at).toISOString().slice(0, 16).replace("T", " ")} UTC`;

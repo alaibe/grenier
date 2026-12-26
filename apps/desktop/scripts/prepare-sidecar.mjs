@@ -37,7 +37,7 @@ const binaries = join(app, "src-tauri", "binaries");
 mkdirSync(cache, { recursive: true });
 mkdirSync(binaries, { recursive: true });
 
-/** Node's binary for one triple, checked, copied to binaries/grenier-node-<triple> and rid of its symbol table. */
+/** Downloads and checks Node for one target, strips its symbols and puts it in binaries/grenier-node-<triple>. */
 async function sidecar(triple) {
   const [platform, sha256] = BUILDS[triple];
   const windows = platform.startsWith("win");
@@ -63,7 +63,7 @@ async function sidecar(triple) {
   if (platform.startsWith("darwin")) {
     // -x keeps the global symbols: without them better-sqlite3's addon crashes Node.
     execFileSync("strip", ["-x", file], { stdio: ["ignore", "inherit", "ignore"] });
-    // Stripping breaks Node's own signature, and an Apple silicon Mac kills what has none that is valid.
+    // Stripping breaks Node's signature, and an Apple silicon Mac kills a program without a valid one.
     execFileSync("codesign", ["--force", "--sign", "-", file], { stdio: ["ignore", "inherit", "ignore"] });
   } else if (!windows) execFileSync("strip", [file]);
   return file;
@@ -71,7 +71,7 @@ async function sidecar(triple) {
 
 const files = [];
 for (const triple of triples) files.push(await sidecar(triple));
-// Each Mac's own binary stays beside the universal one: Tauri's build checks for it per architecture.
+// Tauri's build also checks for each Mac's own binary, so both stay beside the universal one.
 if (target === UNIVERSAL) {
   const universal = join(binaries, `grenier-node-${UNIVERSAL}`);
   execFileSync("lipo", ["-create", "-output", universal, ...files]);

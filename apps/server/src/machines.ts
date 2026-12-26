@@ -9,7 +9,7 @@ export interface MachineState {
   agents: string[];
 }
 
-/** A machine's usage for a day and repository: a count it can't vouch for reads as 0. */
+/** A count in a machine's usage; one that isn't valid reads as 0. */
 const tally = z.number().finite().nonnegative().catch(0);
 const UsageRow = z.object({
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

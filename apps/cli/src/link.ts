@@ -39,10 +39,10 @@ export class TeamLink {
     this.#socket?.close();
   }
 
-  /** One round now, or right after the one running; `before` runs first, while no round runs. */
+  /** Syncs now, or right after the current sync. `before` runs first, while nothing syncs. */
   sync(before?: () => Promise<void>): Promise<SyncResult | null> {
     if (this.#syncing !== null) {
-      // A round in flight writes the cursor after each page: `before` waits for it to end.
+      // The current sync saves its position after each page, so `before` waits for it to end.
       if (before) return this.#syncing.catch(() => null).then(() => this.sync(before));
       this.#again = true;
       return this.#syncing;
@@ -119,7 +119,7 @@ export class TeamLink {
       this.#retry = Math.min(this.#retry * 2, 60_000);
     };
     socket.addEventListener("close", drop);
-    // Node's WebSocket fires no close after a refused handshake, and close() there fires error again.
+    // After a refused handshake, Node's WebSocket never fires close, and calling close() fires error again.
     socket.addEventListener("error", drop);
   }
 

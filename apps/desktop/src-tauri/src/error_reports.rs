@@ -278,7 +278,7 @@ const OFF_TEXT: &str = r#"{"off":true}"#;
 const PANIC_THREAD: &str = "error-report";
 
 pub struct ErrorReports {
-    /// There once reports are turned off. Without a folder to keep that choice in, they are off.
+    /// Exists when reports are off. With no folder to keep that choice in, they are off too.
     off_file: Option<PathBuf>,
     sends: bool,
     system: System,
@@ -321,7 +321,7 @@ impl ErrorReports {
         done.map_err(|error| error.to_string())
     }
 
-    /// The envelope to post, or none: in a debug build, when off, for an error already sent or past the launch's limit.
+    /// The report to post. None in a debug build, when off, when already sent, or past the launch's limit.
     pub fn envelope(&self, report: &Report, now: u64) -> Option<String> {
         if !self.sends || !self.is_enabled() || !self.sent.admits(report) {
             return None;
@@ -343,7 +343,7 @@ pub async fn post(endpoint: &str, version: &str, body: String) -> reqwest::Resul
     Ok(())
 }
 
-/// Reports each panic from a thread of its own that nothing waits for, so a panic that ends the app may go unreported.
+/// Reports each panic from its own thread. Nothing waits for it, so a panic that ends the app may go unreported.
 pub fn watch_panics(reports: Arc<ErrorReports>) {
     if !reports.sends {
         return;
@@ -365,7 +365,7 @@ pub fn watch_panics(reports: Arc<ErrorReports>) {
     }));
 }
 
-/// The page's report, read whole so that any other field is refused; fire and forget.
+/// Reads the page's whole report, so that any other field is refused, and sends it without waiting.
 #[tauri::command(async)]
 pub fn error_report(request: Request<'_>, reports: State<'_, Arc<ErrorReports>>) -> Result<(), String> {
     let InvokeBody::Json(args) = request.body() else {

@@ -28,7 +28,7 @@ export type Db = DrizzleSqliteDODatabase<typeof schema>;
 
 export type Applied = { version: number } | { refused: string } | { conflict: StoredRecord };
 
-/** What the Durable Object lends the remote MCP server and the routines' work: it stays the owner of its storage. */
+/** What the Durable Object shares with the remote MCP server and the routines. It still owns its storage. */
 export interface TeamData {
   storage: DurableObjectStorage;
   db: Db;

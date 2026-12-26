@@ -27,7 +27,7 @@ interface Adding {
   how: "find" | "write";
 }
 
-/** skills.sh's skills that match some words: Add puts one in the person's skills, or shares it with the team. */
+/** Searches skills.sh. Add puts a skill in the person's skills, or shares it with the team. */
 function FindSkill({ to, added, cancel }: { to: Group; added: (id: string) => void; cancel: () => void }) {
   const [found, setFound] = useState<{ words: string; skills: FoundSkill[] } | null>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -97,7 +97,7 @@ function FindSkill({ to, added, cancel }: { to: Group; added: (id: string) => vo
   );
 }
 
-/** A skill written from scratch: its SKILL.md from a name, a one-line description and the instructions. */
+/** Writes a skill from a name, a one-line description and the instructions. */
 function WriteSkill({ to, added, cancel }: { to: Group; added: (id: string) => void; cancel: () => void }) {
   const action = useAction();
   return (

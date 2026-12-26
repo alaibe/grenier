@@ -18,13 +18,13 @@ import { Status, Tag } from "../ui/tag.tsx";
 import { KeysDialog, sharedEntryParts } from "./shared-entry.tsx";
 import { UsageSection } from "./tool-usage.tsx";
 
-/** Where a server of the person's is, as its bar shows it. */
+/** Where one of the person's servers is, for its top row. */
 function serverPath(server: LocalServer): string {
   if (server.scope === "user") return `Me / ${server.client} / ${server.name}`;
   return `Me / ${server.client} / Projects / ${folderName(server.where ?? "")} / ${server.name}`;
 }
 
-/** A server as it reads: its bar, its name and how it runs, then what is set for it. */
+/** One server: its name, how it runs, and what is set for it. */
 function ServerPage({
   path,
   name,
@@ -63,7 +63,7 @@ function ServerPage({
   );
 }
 
-/** The variables or headers a server sets, by name: a value is replaced or removed here, never shown. */
+/** The names of a server's variables or headers. A value can be replaced or removed, but is never shown. */
 function Keys({
   title,
   set,
@@ -173,7 +173,7 @@ function Keys({
   );
 }
 
-/** One of the person's servers: changed in its agent's config, read-only when it is kept elsewhere. */
+/** One of the person's servers. Only Claude Code's and Codex's own can be changed here. */
 export function LocalServerView({
   server,
   share,
@@ -348,7 +348,7 @@ export function LocalServerView({
   );
 }
 
-/** A server the team shares: what it runs, the keys each person enters, and whether it is installed here. */
+/** One of the team's servers: what it runs, the keys each person enters, and whether it is installed here. */
 export function TeamServerView({
   entry,
   admin,

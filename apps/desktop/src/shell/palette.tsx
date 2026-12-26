@@ -16,7 +16,7 @@ interface Entry {
   run: () => void;
 }
 
-/** Where the query's letters fall in the label, in order: the whole word first, else each letter after the last. */
+/** Where the query's letters are in the label: the whole query if it is there, else letter by letter, in order. */
 function matchOf(label: string, query: string): number[] | null {
   if (!query) return [];
   const lower = label.toLowerCase();
@@ -52,8 +52,8 @@ const fromCommand = (command: Command): Entry => ({
 });
 
 /**
- * ⌘K (components/command-palette.md): every action, every place and every page, by name. `>` keeps the actions, `#`
- * the pages. ↑↓ move, Enter runs, ⌘Enter runs and stays open, Esc closes.
+ * ⌘K finds actions, places and pages by name (components/command-palette.md). `>` keeps the actions, `#` the pages. ↑↓
+ * move, Enter runs, ⌘Enter runs and stays open, Esc closes.
  */
 export function Palette({ openPage, onClose }: { openPage: (id: string) => void; onClose: () => void }) {
   const [query, setQuery] = useState("");
@@ -103,7 +103,7 @@ export function Palette({ openPage, onClose }: { openPage: (id: string) => void;
     if (!stay) onClose();
     found.entry.run();
   };
-  // Its keys work wherever focus went in it; anything else is typed into the field.
+  // These keys work wherever focus is in the palette; any other key goes to the field.
   const keys: Record<string, () => void> = {
     escape: onClose,
     arrowdown: () => setSelected(Math.min(current + 1, entries.length - 1)),

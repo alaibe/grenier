@@ -1,10 +1,7 @@
-/** True on macOS: ⌘ and the key symbols there, Ctrl and the key names elsewhere (patterns/keyboard.md). */
+/** macOS shows ⌘ and the key symbols, other systems Ctrl and the key names (patterns/keyboard.md). */
 export const mac = typeof navigator !== "undefined" && navigator.userAgent.includes("Mac");
 
-/**
- * A shortcut, written once for every platform: keys of one chord joined by "+", the steps of a sequence by a space.
- * "mod+k" is ⌘K on macOS and Ctrl+K elsewhere; "g k" is G then K.
- */
+/** "mod+k" is ⌘K on macOS and Ctrl+K elsewhere; "g k" is G then K. */
 export type Shortcut = string;
 
 const NAMES: Record<string, [string, string]> = {
@@ -21,7 +18,7 @@ const NAMES: Record<string, [string, string]> = {
   space: ["Space", "Space"],
 };
 
-/** The caps of each step of a shortcut, as they are drawn: [["⌘", "K"]], or [["G"], ["K"]] for a sequence. */
+/** The keys to draw for each step: [["⌘", "K"]], or [["G"], ["K"]] for a sequence. */
 export function caps(shortcut: Shortcut, onMac = mac): string[][] {
   return shortcut.split(" ").map((step) =>
     step.split("+").map((key) => {
@@ -39,7 +36,7 @@ export function spoken(shortcut: Shortcut, onMac = mac): string {
     .join(" then ");
 }
 
-/** The chord a key press makes, written as a Shortcut's step; null for a lone modifier. */
+/** A key press written as a step of a Shortcut; null for a modifier alone. */
 export function chordOf(
   event: { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean },
   onMac = mac,
@@ -55,9 +52,9 @@ export function chordOf(
   return parts.join("+");
 }
 
-/** What a text field does itself with ⌘ (or Ctrl): undo and redo its typing. */
+/** Undo and redo, which a text field does itself. */
 const FIELD_CHORDS = ["mod+z", "mod+shift+z", "mod+y"];
 
-/** Whether a chord works while a text field has focus: one with ⌘ (or Ctrl) the field doesn't own, or a function key. */
+/** Whether keys work while typing: those with ⌘ (or Ctrl) that the field doesn't use, and function keys. */
 export const anywhere = (chord: string) =>
   (chord.includes("mod+") && !FIELD_CHORDS.includes(chord)) || /^(shift\+)?f\d+$/.test(chord);

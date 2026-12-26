@@ -27,7 +27,7 @@ export class CrashBoundary extends Component<
   }
 }
 
-/** What a crash says: what happened, the way out, and where to report it; the error's text stays here, never in a report. */
+/** Says what crashed, what to try and where to report it. The error's text stays here, never in a report. */
 export function Crashed({ error, retry, what }: { error: Error; retry: () => void; what: string }) {
   return (
     <div className="grid max-w-(--layout-reading) gap-3">

@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 type Box = Omit<ComponentProps<"input">, "type" | "className" | "style" | "children">;
 
-/** A setting that takes effect the moment it is flipped: its label and what it means left, the switch right. */
+/** A setting that takes effect as soon as it is switched. */
 export function Toggle({ label, description, ...props }: Box & { label: ReactNode; description?: ReactNode }) {
   return (
     <label className="choice choice-setting">

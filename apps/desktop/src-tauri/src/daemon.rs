@@ -23,7 +23,7 @@ const KEPT_LINES: usize = 20;
 #[derive(Default)]
 pub struct Sidecar {
     child: Mutex<Option<CommandChild>>,
-    /// Held through a start, so calls made meanwhile wait for it; never by a stop, which must not wait for a start.
+    /// Held during a start, so other calls wait for it. A stop never takes it, as it must not wait.
     starting: Mutex<()>,
 }
 
@@ -103,7 +103,7 @@ pub fn grenier(app: &AppHandle, args: &[&str]) -> Result<Command, String> {
         .args(args))
 }
 
-/// The daemon's port, after starting the bundled daemon when none answers; calls made meanwhile wait for that start.
+/// The daemon's port. Starts the bundled daemon when none answers; other calls wait for that start.
 pub fn start_daemon(app: &AppHandle, home: &Path) -> Result<u16, String> {
     let state = app.state::<Sidecar>();
     let _starting = state.starting.lock().map_err(|error| error.to_string())?;
@@ -169,7 +169,7 @@ pub fn start_daemon(app: &AppHandle, home: &Path) -> Result<u16, String> {
     }
 }
 
-/// Stops the daemon with `grenier stop`, killing the one this app started only if that fails, then waits for its port to close.
+/// Stops the daemon and waits for its port to close. If `grenier stop` fails, kills the one this app started.
 pub fn stop_daemon(app: &AppHandle, which: Stop) {
     let child = app
         .state::<Sidecar>()
@@ -195,7 +195,7 @@ pub fn stop_daemon(app: &AppHandle, which: Stop) {
     }
 }
 
-/// Whether `grenier stop` succeeded within `STOP_TIMEOUT`; one still running then is killed.
+/// Whether `grenier stop` succeeded within `STOP_TIMEOUT`; after that, it is killed.
 fn run_stop(app: &AppHandle) -> bool {
     let Ok((mut events, child)) =
         grenier(app, &["stop"]).and_then(|command| command.spawn().map_err(|error| error.to_string()))

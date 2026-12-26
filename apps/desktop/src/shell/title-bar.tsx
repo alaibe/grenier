@@ -13,8 +13,8 @@ export interface StoreButton {
 }
 
 /**
- * The top row (patterns/app-shell.md#title-bar): the window's mechanics and where you are, `Place / Item`, then the
- * team store and the palette as window buttons. The whole row drags the window.
+ * The top row, which drags the window: back and forward, `Place / Item`, the team store and the palette
+ * (patterns/app-shell.md#title-bar).
  */
 export function TitleBar({
   place,

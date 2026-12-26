@@ -9,7 +9,7 @@ import { Field, Input } from "./field.tsx";
 const FOCUSABLE =
   "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex='0']";
 
-/** Tab and ⇧Tab kept inside a box, from wherever focus is: true when it moved focus itself. */
+/** Keeps Tab and ⇧Tab inside a box, wherever focus is; true when it moved focus itself. */
 export function trapTab(box: HTMLElement, back: boolean): boolean {
   const focusable = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)];
   const first = focusable[0];
@@ -30,8 +30,7 @@ export function trapTab(box: HTMLElement, back: boolean): boolean {
 }
 
 /**
- * A layer's keys, wherever focus is in the window (a click on its text leaves focus on the page): each of `keys` by
- * its chord, and Tab kept inside `box`.
+ * A dialog's keys, which work wherever focus is: a click on its text leaves focus on the page. Tab stays inside `box`.
  */
 export function useModal(
   kind: "dialog" | "palette",
@@ -51,8 +50,8 @@ export function useModal(
 }
 
 /**
- * One decision or one short form (components/dialog.md): Cancel then the action, ⌘↵ runs it, Esc cancels, Tab stays
- * inside. Its body is a form, so Enter in a one-line field runs it too. `danger` is a removal, confirmed in red.
+ * One decision or one short form (components/dialog.md). ⌘↵ runs the action, and so does Enter in a one-line field.
+ * `danger` is for a removal.
  */
 export function Dialog({
   title,
@@ -96,7 +95,7 @@ export function Dialog({
     ],
     { escape: onCancel, "mod+enter": () => submit() },
   );
-  // Focus starts on the first field, or on Cancel in a removal; it goes back where it was after.
+  // Focus starts on the first field, or on Cancel in a removal, and goes back afterwards.
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, as the dialog opens
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -148,7 +147,7 @@ export function Dialog({
 
 export interface Confirmation {
   title: string;
-  /** What it means, in plain words: the reason to ask. */
+  /** In plain words, why it asks. */
   body: ReactNode;
   action: string;
   /** For what can't be undone: the thing's name, typed to confirm. */
@@ -156,7 +155,7 @@ export interface Confirmation {
   run: () => void;
 }
 
-/** Asks before a removal that can't be undone: `ask` opens the dialog, `dialog` is where it renders. */
+/** Asks before a removal that can't be undone. `ask` opens the dialog; render `dialog` where it should be. */
 export function useConfirm(): { ask: (confirmation: Confirmation) => void; dialog: ReactNode } {
   const [asking, setAsking] = useState<Confirmation | null>(null);
   const [typed, setTyped] = useState("");
@@ -194,7 +193,7 @@ export function useConfirm(): { ask: (confirmation: Confirmation) => void; dialo
   };
 }
 
-/** A danger button that asks first: a removal leads with its symbol, anything else ends with "…" (button.md). */
+/** A danger button that asks first. A removal starts with its symbol; anything else ends with "…" (button.md). */
 export function ConfirmButton({
   label,
   size = "md",

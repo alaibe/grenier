@@ -7,7 +7,9 @@ import type { Store } from "@grenier/store";
 import { Refusal } from "./io.ts";
 import { ensurePersonalKey } from "./runtime.ts";
 
-/** The team server and this machine's token: the env var named by `[team] token_env`, else the saved token. */
+/**
+ * The team store's address and this machine's token: from the variable `[team] token_env` names, else the saved one.
+ */
 export function teamClient(config: Config, paths: GrenierPaths, env: NodeJS.ProcessEnv): TeamClient | null {
   if (!config.team.url) return null;
   const fromEnv = env[config.team.token_env];
@@ -30,7 +32,7 @@ export function newTeamToken(): { token: string; hash: string } {
   return { token, hash: createHash("sha256").update(token).digest("hex") };
 }
 
-/** This machine in a team from now on: its address and token saved, who it is there, and its folders and key. */
+/** Puts this machine in a team: saves its address and token, who the person is there, their folders and their key. */
 export async function enterTeam(
   paths: GrenierPaths,
   store: Store,

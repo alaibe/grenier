@@ -1,4 +1,4 @@
-/** Dollars with cents, or with the two digits that matter below ten cents, as the CLI writes them. */
+/** Dollars with cents, or two significant digits below ten cents. The CLI writes them the same way. */
 export const money = (amount: number) =>
   amount === 0 || Math.abs(amount) >= 0.1 ? `$${amount.toFixed(2)}` : `$${Number(amount.toPrecision(2))}`;
 
@@ -17,7 +17,7 @@ export function exact(ts: number): string {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** A time in a list, short and relative: 12s, 4m, 3h, Tue, 24 Nov; in the future, in 3h. */
+/** A short time for a list: 12s, 4m, 3h, Tue, 24 Nov; in the future, in 3h. */
 export function ago(ts: number | null, now = Date.now()): string {
   if (!ts) return "never";
   const elapsed = now - ts;
@@ -37,7 +37,7 @@ export function ago(ts: number | null, now = Date.now()): string {
   return elapsed >= 0 ? short : `in ${short}`;
 }
 
-/** How long ago, said in a sentence: "12s ago", "3h ago", or the day when it is older than one. */
+/** How long ago, for a sentence: "12s ago", "3h ago", or the day when older than one. */
 export function since(ts: number | null, now = Date.now()): string {
   if (!ts) return "never";
   const short = ago(ts, now);

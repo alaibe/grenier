@@ -18,7 +18,7 @@ export async function serve(io: Io): Promise<number> {
     files: gitFiles,
     embedder: embedderLoader(config, paths, io.err),
     resolveRepo: repoResolver(io.cwd),
-    // The client token the app wrote into the agent's config when it added Grenier, looked up at each call.
+    // The token in the agent's config, looked up at each call so that a revoked one stops working.
     reader: () => readerFor(store, io.env.GRENIER_CLIENT_TOKEN),
     me: () => identity(store, config),
     version,
@@ -38,7 +38,7 @@ export async function serve(io: Io): Promise<number> {
   return 0;
 }
 
-/** `grenier mcp context`: Claude Code's SessionStart hook; a failure leaves the session as it would have been. */
+/** `grenier mcp context`: Claude Code's SessionStart hook. If it fails, the session starts without it. */
 export async function context(io: Io): Promise<number> {
   try {
     const { paths, config } = environment(io);

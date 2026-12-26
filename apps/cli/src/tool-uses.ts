@@ -7,13 +7,13 @@ import { CLAUDE_CODE, type Where } from "./agents/index.ts";
 
 const CHUNK = 4 * 1024 * 1024;
 const NEWLINE = 0x0a;
-/** A page opened again within this reads what is counted already. */
+/** Opened again within this time, a page shows the counts it has. */
 const FRESH = 30_000;
 export const DAYS = 30;
 
 type Use = Omit<ToolUse, "calls" | "errors" | "lastAt">;
 
-/** A transcript's whole lines from an offset, a chunk at a time, each with the offset after it; the loop runs between. */
+/** Reads a transcript's whole lines in chunks, each with the offset after it, so other work can run between. */
 async function* chunksOf(path: string, offset: number, size: number, buffer: Buffer) {
   const file = await open(path, "r");
   try {
@@ -22,7 +22,7 @@ async function* chunksOf(path: string, offset: number, size: number, buffer: Buf
       const { bytesRead } = await file.read(buffer, 0, Math.min(buffer.length, size - start), start);
       const last = buffer.lastIndexOf(NEWLINE, bytesRead - 1);
       if (last < 0) {
-        // A line still being written waits for the next read; one longer than a chunk is skipped.
+        // A line still being written waits for the next read. One longer than a chunk is skipped.
         if (start + bytesRead >= size) return;
         skipping = true;
         start += bytesRead;
@@ -48,7 +48,7 @@ async function* chunksOf(path: string, offset: number, size: number, buffer: Buf
   }
 }
 
-/** Adds what Claude Code's transcripts recorded since they were last read; offsets stop after the last whole line. */
+/** Counts what Claude Code's transcripts recorded since the last read, up to the last whole line. */
 async function readTranscripts(store: Store, where: Where): Promise<void> {
   const rows = new Map<string, ToolUse>();
   const add = (use: Use, calls: number, errors: number, at: number) => {
@@ -64,7 +64,7 @@ async function readTranscripts(store: Store, where: Where): Promise<void> {
   const buffer = Buffer.allocUnsafe(CHUNK);
   for (const path of CLAUDE_CODE.transcripts(where)) {
     const { size } = await stat(path);
-    // A transcript shorter than what was read was written anew.
+    // A transcript shorter than last time was written again from the start.
     const offset = (known.get(path) ?? 0) > size ? 0 : (known.get(path) ?? 0);
     if (offset === size) continue;
     const calls = new Map<string, Use>();
@@ -87,7 +87,7 @@ async function readTranscripts(store: Store, where: Where): Promise<void> {
 
 const reads = new WeakMap<Store, { running: Promise<void> | null; at: number }>();
 
-/** Calls made while a read runs wait for it; within FRESH of the last, none is needed. */
+/** Calls during a read wait for it. Within FRESH of the last read, there is nothing to do. */
 export function countToolUses(store: Store, where: Where): Promise<void> {
   const read = reads.get(store) ?? { running: null, at: 0 };
   reads.set(store, read);

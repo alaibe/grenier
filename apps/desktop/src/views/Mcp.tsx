@@ -43,8 +43,8 @@ function pairsOf(text: string): Record<string, string> {
 }
 
 /**
- * An MCP server added from the MCP Registry or by hand: into the person's agents, with their own keys, or shared
- * with the team, where `{name}` marks a key each teammate enters.
+ * Adds an MCP server from the MCP Registry or by hand, for the person's agents or for the team. In a shared one,
+ * `{name}` marks a key each teammate enters.
  */
 function AddServer({ to, added, cancel }: { to: Group; added: (id: string) => void; cancel: () => void }) {
   const action = useAction();
@@ -241,7 +241,7 @@ function AddServer({ to, added, cancel }: { to: Group; added: (id: string) => vo
 /** Folders start open, except each project's. Kept in this window only. */
 const closedFirst = (id: string) => id.startsWith("me/") && id.includes("/projects/");
 
-/** The MCP servers this person's agents get, beside the team's: listed, added, changed and installed. */
+/** The MCP servers of this person's agents, and the team's. */
 export function Mcp({ item, go, team, admin }: ViewProps) {
   const local = useLoad(loadLocal);
   const shared = useShared("McpServer", Boolean(team));

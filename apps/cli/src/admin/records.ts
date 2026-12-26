@@ -19,7 +19,7 @@ import { personalKey } from "../runtime.ts";
 import type { AdminDeps } from "./admin.ts";
 import { bodyAs } from "./request.ts";
 
-/** Records Skills, Routines and Settings manage, which Knowledge's tree leaves out. */
+/** Types the Skills, Routines and Settings screens manage, left out of Knowledge. */
 const MANAGED_ELSEWHERE = new Set(["Skill", "McpServer", "Routine", "Task"]);
 
 async function shown(deps: StoreDeps, record: FullRecord, tops: readonly string[]): Promise<RecordFull> {
@@ -75,7 +75,7 @@ export function recordRoutes(deps: AdminDeps): Hono {
   /** The desktop app is the person: it reads every top folder this machine has. */
   const everything = { id: "desktop", name: "desktop", scopes: ["*"] };
 
-  /** Saves through the team store when it can, and syncs at once after: the editor shows what everyone sees. */
+  /** Saves to the team store when it can, then syncs, so the editor shows what everyone sees. */
   async function save(record: RecordInput, before: FullRecord | undefined, baseVersion: number) {
     const team = deps.team();
     const result = await saveRecord(
@@ -164,20 +164,20 @@ export function recordRoutes(deps: AdminDeps): Hono {
   app.get("/records/:id/history", async (c) => {
     const id = c.req.param("id");
     const team = deps.team();
-    // The team store keeps a Me page sealed, so its versions say nothing: this machine's own do.
+    // The team store holds Me pages encrypted, so their history comes from this machine.
     if (team && (await store.records.get(id))?.top !== "me") {
       try {
         return c.json(
           await teamApi<{ history: HistoryEntry[] }>(team, `/api/records/${encodeURIComponent(id)}/history`),
         );
       } catch {
-        // Offline, or a record that never reached the team store: the versions this machine kept.
+        // Offline, or the team store never had this record: use this machine's history.
       }
     }
     return c.json({ history: (await store.history.list(id)) satisfies HistoryEntry[] });
   });
 
-  /** A stale anchor's file: the version the record was written from, and the one there is now. */
+  /** A changed file: as it was when the record was written, and as it is now. */
   app.get("/records/:id/diff", async (c) => {
     const file = c.req.query("path") ?? "";
     const record = await store.records.get(c.req.param("id"));

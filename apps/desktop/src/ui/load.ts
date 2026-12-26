@@ -5,7 +5,7 @@ import { type ToastInput, useToast } from "./toast.tsx";
 
 const messageOf = (reason: unknown) => (reason instanceof ApiError ? reason.message : String(reason));
 
-/** Loads data for a view, with its error, and a reload for after an action; the status bar pulses while it runs. */
+/** Loads a view's data. `reload` is for after an action; the status bar pulses while it runs. */
 export function useLoad<T>(load: () => Promise<T>): { data: T | null; error: string | null; reload: () => void } {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,11 +35,11 @@ export function useLoad<T>(load: () => Promise<T>): { data: T | null; error: str
   return { data, error, reload };
 }
 
-/** What an action that worked says: its toast, in the past tense of its button, with Undo when it can be undone. */
+/** The toast after an action worked: its button's verb in the past tense, with Undo when it can be undone. */
 export type Outcome = string | ToastInput | undefined;
 
 /**
- * Runs one action at a time. What it did is a toast; a problem stays on the page as `problem` until the next action
+ * Runs one action at a time. A success shows a toast; `problem` stays on the page until the next action
  * (patterns/feedback.md). `working` names it in the status bar while it runs: "Syncing".
  */
 export function useAction(onDone: () => void = () => {}): {

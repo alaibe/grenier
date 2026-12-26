@@ -1,10 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { LitPoint } from "./brand.tsx";
 
-/**
- * A place with nothing in it (components/empty-state.md): the lit point, a boot line of three words or fewer, one
- * sentence, at most one button. A search that found nothing has no lit point and says `> no match`.
- */
+/** A place with nothing in it (components/empty-state.md). A search that found nothing says `> no match`. */
 export function Empty({
   boot,
   children,
@@ -35,7 +32,7 @@ export function Empty({
   );
 }
 
-/** Rows of blocks in the shape of what loads, shown only once it takes long enough to notice. */
+/** Grey rows while something loads, shown only when it takes a while. */
 export function Skeleton({ rows = 3, shape = "row" }: { rows?: number; shape?: "row" | "table" | "text" }) {
   const [shown, setShown] = useState(false);
   useEffect(() => {

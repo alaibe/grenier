@@ -26,7 +26,7 @@ export function teamRoutes(deps: AdminDeps): Hono {
     return c.json(await teamApi(team, `${path}${search}`, { method: c.req.method, ...(body ? { body } : {}) }));
   });
 
-  /** Joining from the app: the link, then the code to read to the admin, then the wait for their confirmation. */
+  /** Joining from the app: open the link, read the code to the admin, wait for them to confirm. */
   app.get("/join", (c) => c.json(joining ?? ({ state: "idle" } satisfies Joining)));
 
   app.post("/join", async (c) => {
@@ -84,7 +84,7 @@ export function teamRoutes(deps: AdminDeps): Hono {
 
   app.post("/deploy", async (c) => {
     const input = await bodyOf(c);
-    // An update needs nothing but a click: the store's name is its address's first label, the member this machine's.
+    // An update needs only a click: the store's name is in its address, and the member is this machine's.
     const team = deps.team();
     const current = team ? new URL(team.url).hostname.split(".")[0] : undefined;
     const deployed = await deployTeamStore(

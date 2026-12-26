@@ -86,7 +86,7 @@ export function builtinType(name: string): TypeDef | undefined {
   return BUILTIN_TYPES.find((type) => type.name === name);
 }
 
-/** Text that looks like a key, a token or a private key, which no record may hold: the formats secret scanners such as gitleaks know. */
+/** Keys, tokens and private keys, which no record may hold, in the formats that scanners such as gitleaks know. */
 const SECRETS: readonly RegExp[] = [
   /\bsk-ant-[A-Za-z0-9_-]{20,}/,
   /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/,
@@ -150,12 +150,15 @@ interface MemberChange {
   links: readonly unknown[];
 }
 
-/** The fields of a routine's task the machine that runs it sets. */
+/** The fields of a routine's task that the machine running it sets. */
 const RUN_FIELDS = new Set(["status", "result", "machine"]);
 
 export const MEMBER_WRITES = "only an admin writes in Team: a member writes in Me";
 
-/** Whether a member who is not an admin may make this change: anything in their own Me, and the run fields of a task their machine ran. */
+/**
+ * Whether a member who is not an admin may make this change. They may change their own Me, and the run fields of a
+ * task their machine ran.
+ */
 export function memberMay(
   before: MemberChange | undefined,
   after: MemberChange,

@@ -49,7 +49,7 @@ export interface ViewProps {
   item: string | undefined;
   /** Goes to a place, and to an item in it; `replace` moves through items without a history entry each. */
   go: (place: ViewName, item?: string, options?: { replace?: boolean }) => void;
-  /** Tells the shell that something it shows (the records waiting to sync) may have changed. */
+  /** Reloads what the shell shows, such as the records waiting to sync. */
   changed: () => void;
   /** A member, not an admin: they read the team's pages, write in Me, and run what an admin shares. */
   member: boolean;
@@ -57,7 +57,7 @@ export interface ViewProps {
   team: Overview["team"] | undefined;
   /** In a team, and its admin: they add and change what the team shares. */
   admin: boolean;
-  /** What the shell knows of this machine and its team, and why it doesn't when it failed; `changed` reloads it. */
+  /** This machine and its team, or why they couldn't load; `changed` reloads them. */
   overview: { data: Overview | null; error: string | null };
 }
 
@@ -103,7 +103,7 @@ export function App() {
 
 const REGIONS: RegionName[] = ["sidebar", "list", "detail"];
 
-/** Moves focus to the next region that is there (F6), or back (⇧F6): its selected row first, else its first control. */
+/** F6 moves focus to the next region, ⇧F6 back: to its selected row, else its first control. */
 function cycleRegions(by: 1 | -1) {
   const regions = REGIONS.map((name) => document.querySelector<HTMLElement>(`[data-region="${name}"]`)).filter(
     (region): region is HTMLElement => region !== null,
@@ -116,7 +116,7 @@ function cycleRegions(by: 1 | -1) {
   (inside ?? next)?.focus();
 }
 
-/** Focus starts in the list, or in the detail when there is none, never in the sidebar (app-shell.md#focus). */
+/** Focus starts in the list, or in the detail without one, never in the sidebar (app-shell.md#focus). */
 function focusContent() {
   const list = document.querySelector<HTMLElement>(
     '[data-region="list"] [role="tree"], [data-region="list"] [role="listbox"]',
@@ -134,8 +134,8 @@ function Shell() {
   const [item, setItem] = useState<string | null>(null);
   usePrefs();
   const reloadOverview = overview.reload;
-  // A daemon that went away is started again by the next call: keep calling until it answers.
-  // Until the daemon answers, or while the team store is outdated: the daemon's next sync clears it.
+  // The next call restarts a daemon that went away, so keep calling until it answers.
+  // While the team store is outdated, keep calling too: the daemon's next sync clears it.
   usePolling(reloadOverview, overview.error ? 3000 : overview.data?.outdated ? 10_000 : null);
   const { run: runSync } = useAction(reloadOverview);
   const update = useStoreUpdate(reloadOverview);
@@ -152,7 +152,7 @@ function Shell() {
     [runSync],
   );
 
-  // A new place shows the overview again; moving between the items of one place leaves it be.
+  // Going to another place reloads the overview; moving between items of one place doesn't.
   const at = useRef(route.place);
   at.current = route.place;
   const go = useCallback(

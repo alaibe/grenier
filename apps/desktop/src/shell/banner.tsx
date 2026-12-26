@@ -4,7 +4,7 @@ import { Button } from "../ui/button.tsx";
 import { Notice } from "../ui/notice.tsx";
 import type { useStoreUpdate } from "../views/TeamJoin.tsx";
 
-/** App-wide trouble only, under the title bar: the daemon not answering, or a team store older than this Grenier. */
+/** Only for trouble with the whole app: the daemon doesn't answer, or the team store is older than this Grenier. */
 export function Banner({
   overview,
   error,

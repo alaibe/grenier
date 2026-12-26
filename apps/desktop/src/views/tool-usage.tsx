@@ -10,7 +10,7 @@ import { Section } from "../ui/page.tsx";
 import { Stat, Stats } from "../ui/stat.tsx";
 import { Table } from "../ui/table.tsx";
 
-/** A skill's or server's last 30 days here, for its `/usage` query: skill=, server= or shared=. */
+/** A skill's or server's use here in the last 30 days, by its `/usage` query: skill=, server= or shared=. */
 export function UsageSection({ query, what }: { query: string; what: "skill" | "server" }) {
   const { data, error, reload } = useLoad(useCallback(() => api<ToolUsage>(`/usage?${query}`), [query]));
   const verb = what === "skill" ? "Loads" : "Calls";

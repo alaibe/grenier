@@ -8,10 +8,10 @@ import { countToolUses, sinceDay, usageOf } from "../tool-uses.ts";
 import type { AdminDeps } from "./admin.ts";
 import { Missing } from "./request.ts";
 
-/** As Claude Code writes a server's name in its tools' names. */
+/** Claude Code writes a server's name this way in its tools' names. */
 const calledAs = (server: string) => server.replace(/[^A-Za-z0-9_-]/g, "_");
 
-/** A skill or server here by its id, or the team's by its record, under the name it installs as. */
+/** Finds a local skill or server by its id, or a team one by its record. */
 export function usageRoutes(deps: AdminDeps): Hono {
   const { store, where } = deps;
   const app = new Hono();
@@ -19,7 +19,7 @@ export function usageRoutes(deps: AdminDeps): Hono {
   const usage = async (kind: ToolUse["kind"], subjects: string[], suffix: string | null): Promise<ToolUsage> => {
     const now = Date.now();
     const since = sinceDay(now);
-    // A plugin's or claude.ai's skill is called by its name after its source's: `<source>:<name>`.
+    // Claude Code calls a skill from a plugin or claude.ai `<source>:<name>`.
     const rows = suffix
       ? (await store.toolUses.list({ kind, since })).filter(
           (row) => subjects.includes(row.subject) || row.subject.endsWith(`:${suffix}`),

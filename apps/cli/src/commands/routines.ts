@@ -32,7 +32,7 @@ const FORM = {
   limit: { type: "string" },
 } as const;
 
-/** The form a routine is written with: when, by which agent, and what a run may do; else as it was, or its template. */
+/** The routine's settings from the flags, else as they were, or its template's. */
 function form(flags: Record<string, unknown>, before?: RoutineView | RoutineTemplate) {
   if (flags.agent !== undefined && !AGENTS.some((agent) => agent.agent === flags.agent)) {
     throw new UsageError(`--agent is ${AGENTS.map((agent) => agent.agent).join(" or ")}`);

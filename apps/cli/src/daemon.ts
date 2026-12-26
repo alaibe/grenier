@@ -38,7 +38,7 @@ interface DaemonInfo {
 export type DaemonState =
   | { state: "running"; pid: number; port: number; version: string }
   | { state: "stopped" }
-  /** The recorded pid belongs to another program: the daemon stopped without cleaning up, and the pid was reused. */
+  /** The daemon stopped without cleaning up, and another program now has its pid. */
   | { state: "stale"; pid: number };
 
 function recorded(paths: GrenierPaths): { pid: number; port: number } | null {
@@ -52,7 +52,7 @@ function recorded(paths: GrenierPaths): { pid: number; port: number } | null {
   }
 }
 
-/** The daemon's own answer to who it is, through the admin API: null when nothing of ours answers on `port`. */
+/** Asks the daemon on `port` who it is; null when it isn't Grenier's. */
 async function health(paths: GrenierPaths, port: number): Promise<{ pid: number; version: string } | null> {
   if (!existsSync(paths.adminToken)) return null;
   try {
@@ -67,7 +67,7 @@ async function health(paths: GrenierPaths, port: number): Promise<{ pid: number;
   }
 }
 
-/** Whether the daemon runs, checked with the daemon itself: a recorded pid can have been reused since. */
+/** Asks the daemon itself, as another program may have its old pid. */
 export async function daemonState(paths: GrenierPaths): Promise<DaemonState> {
   const found = recorded(paths);
   if (found === null || !isAlive(found.pid)) return { state: "stopped" };
@@ -87,7 +87,7 @@ function isAlive(pid: number): boolean {
     // EPERM: the process exists but belongs to another user.
     return (error as NodeJS.ErrnoException).code === "EPERM";
   }
-  // In a container whose PID 1 does not reap orphans, an exited daemon stays a zombie that kill(0) still finds.
+  // In some containers nothing cleans up an exited daemon: it stays a zombie that kill(0) still finds.
   if (process.platform === "linux") {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
@@ -234,12 +234,12 @@ export async function runDaemon(io: Io): Promise<number> {
   const ignore = () => {};
   process.on("SIGTERM", ignore);
   process.on("SIGINT", ignore);
-  // The run going on ends first, so its result still reaches the store and the team.
+  // Let the current run end first, so its result still reaches the store and the team.
   await runner.stop();
   link?.stop();
   clearInterval(pruneTimer);
   const closed = new Promise<void>((resolve) => server.close(() => resolve()));
-  // A stream still open is cut after a grace period, so stopping never waits for an agent to finish.
+  // Cuts open streams after a moment, so stopping never waits for an agent to finish.
   const cut = setTimeout(() => (server as { closeAllConnections?: () => void }).closeAllConnections?.(), 3000);
   await closed;
   clearTimeout(cut);
@@ -250,12 +250,12 @@ export async function runDaemon(io: Io): Promise<number> {
   return 0;
 }
 
-/** Starts the daemon in the background and waits until it answers; or finds the one already running. */
+/** Starts the daemon in the background and waits until it answers, unless it already runs. */
 export async function startDaemon(io: Io): Promise<{ pid: number; port: number; version: string; started: boolean }> {
   const { paths } = environment(io);
   const current = await daemonState(paths);
   if (current.state === "running" && current.version === version) return { ...current, started: false };
-  // One of another version, left running by an update, gives way: nothing else stops it now.
+  // After an update, the old version may still run: stop it here, as nothing else does.
   if (current.state === "running") await stopDaemon(io);
 
   const log = openSync(paths.daemonLog, "a", 0o600);
@@ -270,7 +270,7 @@ export async function startDaemon(io: Io): Promise<{ pid: number; port: number; 
 
   for (let waited = 0; waited < 10_000; waited += 50) {
     const now = await daemonState(paths);
-    // Another start may have won the race: its daemon is as good as ours.
+    // Another start may have won the race; its daemon will do.
     if (now.state === "running") return { ...now, started: now.pid === child.pid };
     if (exited) break;
     await sleep(50);
@@ -279,7 +279,7 @@ export async function startDaemon(io: Io): Promise<{ pid: number; port: number; 
   throw new Refusal(`the daemon did not start. ${paths.daemonLog} says:\n${tail}`);
 }
 
-/** Stops the daemon; a recorded pid that is another program's is never signalled, only its record removed. */
+/** Stops the daemon. If another program has its pid, only removes the record. */
 export async function stopDaemon(io: Io): Promise<{ pid: number | null; stale?: number }> {
   const { paths } = environment(io);
   const current = await daemonState(paths);

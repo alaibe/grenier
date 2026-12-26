@@ -62,7 +62,7 @@ export const TEAM: Group = {
         "Start a team store on Cloudflare, or update yours; the token comes from $CLOUDFLARE_API_TOKEN, stdin, or the one the last deploy kept",
       options: { member: { type: "string" }, name: { type: "string" } },
       call: ({ admin, flags, io }) => {
-        // At a terminal nothing is piped in: the token the last deploy kept is used.
+        // At a terminal nothing is piped in, so an empty token means the one kept from the last deploy.
         const token = io.env.CLOUDFLARE_API_TOKEN ?? (process.stdin.isTTY ? "" : textFrom("-").trim());
         return admin<Deployed>("POST", "/deploy", { token, member: flags.member, name: flags.name });
       },

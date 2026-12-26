@@ -5,7 +5,7 @@ export type ViewNode = string | { tag: string; href?: string; children: ViewNode
 
 const markdown = parser.configure(GFM);
 
-/** Each Markdown node the web view draws, by the tag it draws it as. */
+/** The HTML tag for each Markdown node the web view draws. */
 const TAGS: Record<string, string> = {
   Paragraph: "p",
   ATXHeading1: "h2",

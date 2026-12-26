@@ -9,7 +9,7 @@ import { Tree } from "../ui/tree.tsx";
 import { pageId, pageOf } from "./knowledge-tree.ts";
 import { folderPath } from "./PageEditor.tsx";
 
-/** Pages matching the words, by meaning as well as by title, each with where it sits. */
+/** Pages that match the words, by meaning as well as by title. */
 export function Found({
   words,
   pages,

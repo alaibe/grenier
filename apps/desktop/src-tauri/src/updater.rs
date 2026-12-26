@@ -26,13 +26,14 @@ pub fn schedule(app: &AppHandle) {
     });
 }
 
-/// Also says when Grenier is up to date or the check failed; it waits for an answer, so never on the main thread.
+/// Also says when Grenier is up to date or the check failed. It waits for an answer, so never call it on the main
+/// thread.
 #[cfg(target_os = "macos")]
 pub fn check_now(app: &AppHandle) {
     check(app, true);
 }
 
-/// One check at a time: a check asked for while another one's dialog is open does nothing.
+/// One check at a time: another one asked for meanwhile does nothing.
 static CHECKING: AtomicBool = AtomicBool::new(false);
 
 fn check(app: &AppHandle, asked: bool) {
@@ -47,7 +48,7 @@ fn check(app: &AppHandle, asked: bool) {
     }
 }
 
-/// A failed check (offline, say) waits for the next one unless it was asked for; a failed download or install is shown.
+/// A failed check shows only when the person asked for it; a failed download or install always shows.
 fn check_and_install(app: &AppHandle, asked: bool) -> Result<(), String> {
     let found = app
         .updater()

@@ -15,7 +15,7 @@ export function serverRoutes(deps: AdminDeps): Hono {
 
   app.get("/servers/projects", (c) => c.json({ projects: claudeProjects(where) }));
 
-  /** A server written in the app, with the values the person typed, which go only into the agents' configs. */
+  /** A server written in the app. The values the person typed go only into the agents' configs. */
   app.post("/servers", async (c) => {
     const input = await bodyOf(c);
     const project = typeof input.project === "string" && input.project ? input.project : null;
@@ -39,7 +39,7 @@ export function serverRoutes(deps: AdminDeps): Hono {
     return c.json({ removed: true });
   });
 
-  /** An admin shares one of their servers: its values stay here, each becomes a key each teammate types. */
+  /** Shares one of an admin's servers. Its values stay here; each teammate types their own. */
   app.post("/servers/share", async (c) => {
     const { name, ...server } = shareable(where, queryId(c));
     return c.json(await shareServer(await deps.storeDeps(), name, "", serverToShare(server)));

@@ -18,7 +18,7 @@ const path = (row: { top: string; folder: string; title: string }) =>
 const saved = (answer: Saved & { id?: string }) =>
   `Saved ${answer.id ?? answer.saved}${answer.waiting && answer.team ? ": it reaches the team at the next sync" : ""}`;
 
-/** A stale file's change, as `+` and `-` lines with three kept ones around each run of them. */
+/** A file's changes as `+` and `-` lines, with three unchanged lines around them. */
 export function shownDiff(before: string, now: string): string {
   const lines = lineDiff(before, now);
   if (!lines) return "the files differ too much to show line by line";

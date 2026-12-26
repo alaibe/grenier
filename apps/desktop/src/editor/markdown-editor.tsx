@@ -52,7 +52,7 @@ function target(href: string): string | null {
   return href.startsWith("record:") || /^https?:\/\//.test(href) ? href : null;
 }
 
-/** Markdown shown as it reads, marks hidden and blocks styled, but as written on the caret's lines: the text never changes. */
+/** Styles the Markdown and hides its marks, except on the caret's lines. The text itself never changes. */
 function livePreview(view: EditorView): DecorationSet {
   const { state } = view;
   const active = new Set<number>();
@@ -138,7 +138,7 @@ const preview = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations },
 );
 
-/** `@` and a few letters offers the pages that match: picking one writes a link to it. */
+/** Typing `@` and a few letters offers matching pages; picking one links to it. */
 function mentions(linked: (link: Link) => void) {
   return async (context: CompletionContext) => {
     const word = context.matchBefore(/(?:^|\s)@[^\s@][^@\n]{0,40}$/);
@@ -168,7 +168,7 @@ function mentions(linked: (link: Link) => void) {
   };
 }
 
-/** The Reading role, mono headings and the system's colours, here as CodeMirror's own styles beat the stylesheet's layers. */
+/** The system's Reading role and colours, set here because CodeMirror's own styles beat the stylesheet's layers. */
 const look = EditorView.theme({
   "&": {
     color: "var(--fg)",
@@ -227,7 +227,7 @@ const look = EditorView.theme({
 /** ⌘↵ saves the page, so the editor leaves it to the app's commands. */
 const keys = keymap.of([...defaultKeymap.filter((binding) => binding.key !== "Mod-Enter"), ...historyKeymap]);
 
-/** A page's Markdown edited as it reads (live preview): `@` links a page, ⌘-click (or a click when read-only) opens a link. */
+/** Edits Markdown as it reads: `@` links a page, ⌘-click (or a click when read-only) opens a link. */
 export function MarkdownEditor({
   value,
   editable,
@@ -252,7 +252,7 @@ export function MarkdownEditor({
   const editing = useRef(new Compartment());
   const latest = useRef({ onChange, onLink, open });
   latest.current = { onChange, onLink, open };
-  // The text it last sent out: the same value coming back needs no comparison with the whole document.
+  // The text last sent out, so the same value coming back isn't compared with the whole document.
   const sent = useRef(value);
   useImperativeHandle(ref, () => ({ focus: () => view.current?.focus() }), []);
 

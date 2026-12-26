@@ -4,7 +4,7 @@ import { SCREENS, type ViewName } from "../usage/screens.ts";
 import { PLACE_ICONS, PLACES, placeKeys } from "./places.ts";
 import { href } from "./router.ts";
 
-/** The app's places as a rail of icons (components/sidebar.md): names in tooltips, Settings at the bottom. */
+/** The places as a column of icons, named in tooltips, with Settings at the bottom (components/sidebar.md). */
 export function Sidebar({ current, go }: { current: ViewName; go: (place: ViewName) => void }) {
   const item = (name: ViewName) => {
     const Icon = PLACE_ICONS[name];

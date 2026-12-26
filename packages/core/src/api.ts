@@ -173,7 +173,7 @@ export interface Synced {
   unopened: number;
 }
 
-// The team store's own pages, which the daemon passes on under /team: declared once here, checked by neither side.
+// What the team store answers, which the daemon passes on under /team. Neither side checks it against these types.
 
 export interface TeamMe {
   name: string;
@@ -339,7 +339,7 @@ export interface LocalSkill {
   agent: string;
   name: string;
   description: string;
-  /** Their own folder, a link to a folder elsewhere, synced from claude.ai, or a plugin's: only their own is edited here. */
+  /** The person's own folder, a link, synced from claude.ai or from a plugin. Only their own is edited here. */
   kind: "own" | "linked" | "synced" | "plugin";
   /** Its folder, or where its link points. */
   path: string;

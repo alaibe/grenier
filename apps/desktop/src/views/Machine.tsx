@@ -24,7 +24,7 @@ const SAYS = {
   away: "Not available",
 };
 
-/** For Settings: when this machine takes the team's routine runs. Each rule saves as it changes (patterns/forms.md). */
+/** In Settings: when this machine takes the team's routine runs. Each rule saves as it changes (patterns/forms.md). */
 export function MachineSettings() {
   const { data, error, reload } = useLoad(load);
   const flash = useSaved();
@@ -39,7 +39,7 @@ export function MachineSettings() {
       await api("/machine", { method: "PUT", body: { rules } });
       return undefined;
     });
-  /** Saves a field when it is left changed. */
+  /** Saves a changed field when the person leaves it. */
   const leave =
     (rule: (value: string) => Partial<MachineRules>, was: string) => (event: FocusEvent<HTMLInputElement>) => {
       const value = event.currentTarget.value.trim();

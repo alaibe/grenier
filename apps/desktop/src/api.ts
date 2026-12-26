@@ -104,7 +104,7 @@ export function setErrorReportsEnabled(enabled: boolean): Promise<void> {
     : Promise.reject(new ApiError(OUTSIDE_THE_APP));
 }
 
-/** The public issue form for a problem or an idea, in the person's browser, with only the version and the system filled in. */
+/** Opens the public issue form in the browser, with only the version and the system filled in. */
 export function openFeedback(kind: "problem" | "feature"): Promise<void> {
   return isTauri() ? invoke<void>("open_feedback", { kind }) : Promise.reject(new ApiError(OUTSIDE_THE_APP));
 }

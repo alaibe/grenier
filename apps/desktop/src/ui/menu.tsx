@@ -15,7 +15,7 @@ export interface MenuItem {
   run: () => void;
 }
 
-/** A set of actions behind a button, ⋯ unless it says (components/menu.md): ↑↓ move, Enter runs, Esc closes. */
+/** Actions behind a button, ⋯ by default (components/menu.md): ↑↓ move, Enter runs, Esc closes. */
 export function Menu({ label, items, icon = Ellipsis }: { label: string; items: MenuItem[]; icon?: LucideIcon }) {
   const [at, setAt] = useState<{ top: number; right: number } | null>(null);
   const [highlighted, setHighlighted] = useState(0);

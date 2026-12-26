@@ -91,7 +91,10 @@ function inFolder(record: { folder: string }, folder: string | undefined): boole
   return !folder || record.folder === folder || record.folder.startsWith(`${folder}/`);
 }
 
-/** Full-text and vector search fused by rank; a `hit` on the best one counts as a reuse unless `count` is false. */
+/**
+ * Searches by words and by meaning, and merges the ranks. A `hit` on the best one counts as a reuse unless `count` is
+ * false.
+ */
 export async function recall(
   deps: StoreDeps,
   reader: Reader | null,
@@ -215,7 +218,7 @@ export async function query(
   return { records: await Promise.all(matching.slice(0, limit).map((record) => found(deps, record))) };
 }
 
-/** Every record leaves redacted and marked untrusted, its folder as a folder path, the way agents name where to write. */
+/** Redacts every record, marks it untrusted and gives its folder as the path agents write to. */
 export function deliver<T extends { records?: Found[]; results?: Found[]; linked?: Found[] }>(
   result: T,
 ): T & { notice: string } {

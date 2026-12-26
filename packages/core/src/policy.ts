@@ -22,7 +22,7 @@ export async function sha256(text: string): Promise<string> {
 
 export const MAX_CODE_LINES = 10;
 
-/** The longest run of trimmed, non-blank lines copied in order: catches code quoted without fences. */
+/** The most lines in a row copied from the source, to catch code quoted without fences. */
 export function copiedLines(text: string, source: string): number {
   const lines = (value: string) =>
     value
@@ -40,7 +40,7 @@ export function copiedLines(text: string, source: string): number {
   let longest = 0;
   for (const [index, line] of ours.entries()) {
     for (const start of at.get(line) ?? []) {
-      // A run that the lines before also match was counted from its own start: repeated lines stay quadratic, not cubic.
+      // Skip a run already counted from its first line, so repeated lines cost quadratic time, not cubic.
       if (index > 0 && start > 0 && ours[index - 1] === theirs[start - 1]) continue;
       let run = 1;
       while (index + run < ours.length && ours[index + run] === theirs[start + run]) run++;
@@ -132,7 +132,7 @@ export function redact(text: string): string {
   if (!/\d/.test(text)) return text;
   const kept: string[] = [];
   let result = text.replace(IBAN, (match) => (validIban(match) ? "[IBAN removed]" : match));
-  // Text that holds private-use characters already (icon fonts) is not marked, so no mark can be mistaken for one.
+  // Text that already has private-use characters (icon fonts) gets no marks, as they would look the same.
   const marking = !/[\uE000-\uF8FF]/.test(text);
   for (const pattern of marking ? KEPT : []) {
     result = result.replace(pattern, (match) => {
@@ -167,7 +167,10 @@ interface Shown {
 
 const nonce = () => randomHex(6);
 
-/** Records as they reach an MCP client: redacted, each body in a block its writer cannot close, and with `nameOf` naming top folders, each folder as its folder path, "Team/Decisions". */
+/**
+ * Records for an MCP client: redacted, with each body in a block its writer cannot close. `nameOf` turns folders into
+ * paths such as "Team/Decisions".
+ */
 export function untrusted<T extends { results?: Shown[]; records?: Shown[]; linked?: Shown[] }>(
   result: T,
   nameOf?: (top: string) => string,

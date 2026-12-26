@@ -73,7 +73,9 @@ function collides(team: TeamData, change: Change, changed: string[]): boolean {
   return changed.some((name) => touched.has(name));
 }
 
-/** The records a member reads that match the words, best first, else the latest; none sealed or retired. */
+/**
+ * The records a member can read that match the words, best first; without words, the latest. None encrypted or retired.
+ */
 export function searchRecords(
   team: Pick<TeamData, "db" | "topsOf">,
   member: Pick<Member, "id">,
@@ -101,7 +103,7 @@ export function searchRecords(
     .all();
 }
 
-/** Applies one change, field by field over what the store has; the store's order decides between two writers. */
+/** Applies one change, field by field. When two people change the same field, the last to reach the store wins. */
 function apply(team: TeamData, change: Change, member: Member, device: Device): Applied {
   const done = team.db.select({ version: applied.version }).from(applied).where(eq(applied.changeId, change.id)).get();
   if (done) return { version: done.version };
@@ -109,7 +111,7 @@ function apply(team: TeamData, change: Change, member: Member, device: Device): 
   const current = getRecord(team, change.recordId);
   if (current && !tops.includes(current.top)) return { refused: "this record is in a top folder you do not read" };
   const changed = change.changed.filter((name) => RECORD_FIELDS.includes(name));
-  // Filed under Team by default, a new record that names no top folder could be someone's `me` page.
+  // A new record without a top folder would go to Team, and could be someone's `me` page.
   if (!current && !changed.includes("top")) return { refused: "a new record names its top folder" };
   if (current && change.check && change.baseVersion < current.version && collides(team, change, changed)) {
     return { conflict: current };
@@ -159,7 +161,7 @@ function apply(team: TeamData, change: Change, member: Member, device: Device): 
   if (!tops.includes(next.top)) return { refused: `there is no top folder ${next.top} you may write to` };
   if (next.sealed !== null && !next.top.startsWith("me:")) return { refused: "only a record in me is sealed" };
   if (next.sealed !== null && next.folder !== "") return { refused: "a sealed record keeps its folder sealed" };
-  // Retiring alone takes a record out whatever its shape: one its type's rules no longer fit must still go.
+  // Retiring alone is always allowed, even when the record no longer fits its type's rules.
   const retiring = current?.retiredAt === null && changed.length === 1 && changed[0] === "retiredAt";
   if (next.sealed === null && !retiring) {
     const why = recordProblem(next, builtinType(next.type));

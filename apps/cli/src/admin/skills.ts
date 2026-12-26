@@ -34,7 +34,7 @@ export function skillRoutes(deps: AdminDeps): Hono {
     return c.json({ removed: true });
   });
 
-  /** An admin shares one of their skills: its folder's text files become a team skill each machine approves. */
+  /** Shares one of an admin's skills: its text files become a team skill that each machine approves. */
   app.post("/skills/share", async (c) => {
     const skill = await localSkill(store, where, queryId(c));
     const files = skillFromFiles(skillFilesIn(skill.path), skill.name).files;

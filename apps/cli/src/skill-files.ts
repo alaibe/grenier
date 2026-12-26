@@ -18,7 +18,7 @@ export interface SkillFiles {
   files: Record<string, string>;
 }
 
-/** A skill as a record holds it, SKILL.md and the text files beside it, within a shared skill's limits. */
+/** A skill's files, checked against the limits of a shared skill. */
 export function skillFromFiles(files: Record<string, string>, folderName: string): SkillFiles {
   const manifest = files["SKILL.md"];
   if (manifest === undefined) throw new Refusal("a skill has a SKILL.md");
@@ -32,7 +32,7 @@ export function skillFromFiles(files: Record<string, string>, folderName: string
   return { name, description: manifestField(manifest, "description") ?? "", files };
 }
 
-/** A path a skill's file may take inside its folder: relative, without `..`, and `/` its only separator. */
+/** Refuses a path that would leave the skill's folder. */
 function safePath(path: string): string {
   const normal = posix.normalize(path);
   if (isAbsolute(normal) || normal.startsWith("..") || /[\0\\]/.test(normal) || normal === ".") {

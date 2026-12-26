@@ -16,7 +16,7 @@ const LOOK: Record<StatusKind, [string, string]> = {
   draft: ["DRAFT", "tag"],
 };
 
-/** A state as a word, so it never rests on colour alone; `word` names it in the app's terms. */
+/** A state in words, never by colour alone; `word` replaces the standard one. */
 export function Status({ kind, word }: { kind: StatusKind; word?: string }) {
   const [standard, look] = LOOK[kind];
   return (

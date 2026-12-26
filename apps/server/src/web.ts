@@ -3,7 +3,7 @@ import TOKENS from "../../desktop/src/laibe/tokens.css";
 
 /**
  * The web view: the desktop app's shell in its web variant (patterns/app-shell.md#variants), on the same copies of the
- * design system's tokens and components, with the gold accent. Text from records is only ever set as text.
+ * design system's CSS. Text from records is only ever set as text.
  */
 export const WEB = `<!doctype html>
 <html lang="en" data-accent="gold">

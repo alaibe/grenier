@@ -27,7 +27,7 @@ type Scope = LocalServer["scope"];
 const strings = (value: unknown) => (Array.isArray(value) ? value.map(String) : []);
 const names = (value: unknown) => (value && typeof value === "object" ? Object.keys(value as object) : []);
 
-/** Its arguments with what looks like a key masked: `--token=x`, the word after `--token`, and anything key-shaped. */
+/** Hides what looks like a key: `--token=x`, the word after `--token`, and anything shaped like one. */
 export function maskArgs(args: string[]): string[] {
   return args.map((arg, at) => {
     if (CREDENTIAL_FLAG.test(arg) && arg.includes("=")) return `${arg.slice(0, arg.indexOf("=") + 1)}${MASK}`;
@@ -37,7 +37,7 @@ export function maskArgs(args: string[]): string[] {
   });
 }
 
-/** Its URL with a password and key-shaped query values masked. */
+/** Hides a URL's password and any query value shaped like a key. */
 export function maskUrl(url: string): string {
   let parsed: URL;
   try {
@@ -75,9 +75,8 @@ function view(client: McpClient, scope: Scope, where: string | null, name: strin
 }
 
 /**
- * Every MCP server this person's agents get: Claude Code's and Codex's, which are changed here, with Claude Code's
- * per project; the repositories' .mcp.json and the other apps', which are not. Grenier's installs of the team's are
- * the team's.
+ * Every MCP server of this person's agents and apps, without the team's. Only Claude Code's and Codex's own can be
+ * changed here, not those in a .mcp.json or another app.
  */
 export async function localServers(store: Store, where: Where): Promise<LocalServer[]> {
   const team = new Set((await store.approvals.list("mcp")).map((approval) => String(approval.settings.name)));
@@ -133,7 +132,7 @@ function parse(id: string): [App, Scope, string | null, string] {
   }
 }
 
-/** An agent's server to change, in its own config or a Claude Code project's: never Grenier's, a repository's or another app's. */
+/** Changes one of Claude Code's or Codex's own servers, never Grenier's, a repository's or another app's. */
 function edit(where: Where, id: string, change: (servers: Record<string, Entry>, name: string) => void): void {
   const [clientId, scope, project, name] = parse(id);
   const client = clientOf(clientId);
@@ -148,7 +147,7 @@ function edit(where: Where, id: string, change: (servers: Record<string, Entry>,
   else client.editServers(where, apply);
 }
 
-/** Sets or removes the named values, keeping the rest: what is typed goes only into its agent's config. */
+/** Sets or removes the named values and keeps the rest. Values go only into the agent's config. */
 function changed(before: unknown, change: Record<string, string | null> | undefined): Record<string, string> | null {
   const out = { ...((before ?? {}) as Record<string, string>) };
   for (const [key, value] of Object.entries(change ?? {})) {
@@ -159,7 +158,7 @@ function changed(before: unknown, change: Record<string, string | null> | undefi
   return Object.keys(out).length > 0 ? out : null;
 }
 
-/** A masked argument or URL sent back as it was shown stands for the value it hides; a changed one must be whole. */
+/** Text sent back as it was shown keeps the hidden key. Changed text must contain the whole key. */
 function unmasked(next: string, before: string, shown: string): string {
   if (next === shown) return before;
   if (next.includes(MASK)) throw new Refusal("type the key again in full, or leave it as it is shown");
@@ -193,7 +192,7 @@ export function changeServer(where: Where, id: string, change: ServerChange): vo
   });
 }
 
-/** A new server for every agent here, or for one Claude Code project; never over one of the same name. */
+/** Adds a server to every agent here, or to one Claude Code project. Never replaces one of the same name. */
 export function addServer(
   where: Where,
   input: { project?: string | null; name: string; entry: Entry },
@@ -228,8 +227,8 @@ export function removeServer(where: Where, id: string): void {
 }
 
 /**
- * A server of this person's as the team would share it: each environment variable and header becomes a key each
- * teammate types, so none of this person's values leave; arguments and a URL that carry a key are refused.
+ * Prepares one of the person's servers for the team. Each variable and header becomes a key that teammates type, so no
+ * value leaves. Refused when its arguments or URL carry a key.
  */
 export function shareable(where: Where, id: string): { name: string; config: Entry; credentials: string[] } {
   const [clientId, scope, project, name] = parse(id);

@@ -35,7 +35,7 @@ const AREAS = [
   { id: "apps", name: "Apps", icon: AppWindow, View: Apps },
 ] as const;
 
-/** Every setting in one place (patterns/navigation.md), an area at a time: its list beside the area that is open. */
+/** Every setting, one area at a time (patterns/navigation.md). */
 export function Settings({ item, go, overview }: ViewProps) {
   const area = AREAS.find((entry) => entry.id === item) ?? AREAS[0];
   return (
@@ -161,7 +161,7 @@ function General({ version }: { version: string | null }) {
 
 const loadKeyState = () => api<KeyState>("/key");
 
-/** The key that seals the Me folder: shown when asked, to put on this person's other machines. */
+/** The key that encrypts the Me folder, shown when asked, to put on this person's other machines. */
 function PersonalKey() {
   const [key, setKey] = useState<string | null>(null);
   const [using, setUsing] = useState(false);

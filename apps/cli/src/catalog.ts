@@ -10,13 +10,13 @@ import { MAX_SKILL_BYTES, MAX_SKILL_FILES, type SkillFiles, skillFromFiles, TOO_
 const SEARCH = "https://skills.sh/api/search";
 const GITHUB = "https://api.github.com/repos";
 const RAW = "https://raw.githubusercontent.com";
-/** GitHub's owner and repository names; a repository is never `.` or `..`, which would climb out of the URL. */
+/** GitHub's owner and repository names. Never `.` or `..` for a repository: it would climb out of the URL. */
 const REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/(?!\.\.?$)[\w.-]{1,100}$/;
 const COMMIT = /^[0-9a-f]{6,64}$/;
 const MAX_RESULTS = 30;
 const MAX_MANIFESTS = 20;
 
-/** What each source answers, as Grenier reads it: anything else in an entry is skipped, never trusted. */
+/** What Grenier reads of each source's answers. Anything else is skipped, never trusted. */
 const SkillHit = z.object({
   id: z.string(),
   name: z.string().min(1).max(100),
@@ -52,14 +52,14 @@ const Server = z.object({
   remotes: z.array(z.unknown()).default([]),
   packages: z.array(z.unknown()).default([]),
 });
-/** The entries of a list, each read on its own: one that doesn't fit is dropped, not the whole answer. */
+/** Reads each entry of a list alone, so one bad entry doesn't lose the others. */
 const each = <T>(schema: z.ZodType<T>, items: unknown): T[] =>
   (Array.isArray(items) ? items : []).flatMap((item) => {
     const read = schema.safeParse(item);
     return read.success ? [read.data] : [];
   });
 
-/** A request to the web, whose failure to get there is refused with what fetch said. */
+/** Fetches from the web; when that fails, the refusal says what fetch said. */
 function reach(fetchImpl: typeof fetch, url: string, init?: RequestInit): Promise<Response> {
   return fetchImpl(url, init).catch((error: Error) => {
     throw new Refusal(error.message);
@@ -133,7 +133,7 @@ const REGISTRY = "https://registry.modelcontextprotocol.io/v0/servers";
 const named = (value: unknown): value is string => typeof value === "string" && KEY_NAME.test(value);
 const variable = (name: string) => name.replace(/-/g, "_");
 
-/** A remote entry: its URL and the headers, as templates naming what each person enters. */
+/** A remote server's URL and headers, with a template for each value a person enters. */
 function remoteConfig(remote: z.infer<typeof Remote>): Pick<FoundServer, "config" | "credentials"> | null {
   const type = remote.type === "sse" ? "sse" : remote.type === "streamable-http" ? "http" : null;
   if (!type || !/^https:\/\/[^{}\s]+$/.test(remote.url)) return null;
@@ -153,14 +153,14 @@ function remoteConfig(remote: z.infer<typeof Remote>): Pick<FoundServer, "config
   };
 }
 
-/** A Docker image pinned by its tag or digest, which the Registry puts in the identifier or gives apart as the version. */
+/** A Docker image with its tag or digest. The Registry gives it in the identifier, or apart as the version. */
 function pinnedImage(identifier: string, version: string | undefined): string | null {
   const image = /[:@][^/]+$/.test(identifier) ? identifier : version ? `${identifier}:${version}` : null;
   if (!image || image.length > 300 || image.endsWith(":latest")) return null;
   return /^[a-z0-9][\w.-]*(:\d+)?(\/[\w.-]+)*(:[\w.+-]{1,128}|@sha256:[0-9a-f]{64})$/.test(image) ? image : null;
 }
 
-/** An npm, PyPI or Docker package run over stdio, pinned to its version; null when it needs what only a person can say. */
+/** The command for an npm, PyPI or Docker package over stdio, at a fixed version; null when a person has to choose. */
 function packageConfig(pkg: z.infer<typeof Package>): Pick<FoundServer, "config" | "credentials"> | null {
   if (pkg.transport.type !== "stdio") return null;
   const image = pkg.registryType === "oci" ? pinnedImage(pkg.identifier, pkg.version) : null;
@@ -184,7 +184,7 @@ function packageConfig(pkg: z.infer<typeof Package>): Pick<FoundServer, "config"
       credentials.push(entry.name);
     } else if (entry.isRequired === true && typeof entry.default === "string") env[entry.name] = entry.default;
   }
-  // The image's own runtime arguments are left out: they could mount this machine's files into it.
+  // The image's own runtime arguments are left out: they could give it this machine's files.
   const forwarded = [...Object.keys(env), ...credentials].flatMap((name) => ["-e", name]);
   const run = image
     ? { command: "docker", args: ["run", "-i", "--rm", ...forwarded, image, ...args] }

@@ -50,7 +50,7 @@ export function lineDiff(before: string, now: string): DiffLine[] | null {
   return out;
 }
 
-/** The changed lines with `context` kept lines around each run of changes; null stands for the lines left out. */
+/** The changed lines, with `context` unchanged lines around them; null stands for the lines left out. */
 export function hunks(lines: readonly DiffLine[]): (DiffLine | null)[] {
   const context = 3;
   const keep = lines.map(() => false);

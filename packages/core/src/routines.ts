@@ -9,7 +9,7 @@ export const READ_TOOLS = ["Read", "Grep", "Glob", "LS", "NotebookRead", "TodoWr
 /** Grenier's own tools: a run reads the store and writes its output there. */
 export const STORE_TOOLS = ["mcp__grenier__get", "mcp__grenier__set"] as const;
 
-/** An MCP tool whose name says it only reads: list_, get_, search_ and the like; a query or a fetch can write. */
+/** Whether an MCP tool's name says it only reads, such as list_ or get_. Not query or fetch, which can write. */
 export function readsByName(tool: string): boolean {
   if (!tool.startsWith("mcp__")) return false;
   const name = tool.split("__").at(-1) ?? "";
@@ -19,7 +19,7 @@ export function readsByName(tool: string): boolean {
 /** Codex's patch tool, which its read-only sandbox does not hold back. */
 const CODEX_PATCH = "apply_patch";
 
-/** Codex's own tools (its shell, its plan), which its sandbox holds to the mode rather than the list. */
+/** Codex's own tools, such as its shell and its plan. Its sandbox applies the mode to them, not the list of tools. */
 function sandboxed(agent: string, tool: string): boolean {
   return agent === "codex" && tool !== CODEX_PATCH && !tool.startsWith("mcp__");
 }
@@ -44,7 +44,9 @@ export function mayCall(agent: string, mode: RoutineMode, tool: string): boolean
   return acts(mode) || reads(agent, tool);
 }
 
-/** Whether a tool call counts as an action, against `limited`'s daily allowance; Codex reads with its shell too. */
+/**
+ * Whether a tool call counts toward the daily limit of `limited`. Codex's shell doesn't, as Codex also reads with it.
+ */
 export function isAction(tool: string, agent: string): boolean {
   return !reads(agent, tool);
 }
@@ -54,7 +56,7 @@ export interface RoutineShape {
   fields: Record<string, unknown>;
 }
 
-/** Whether the routine says what to do: the page's text is its prompt, which a run cannot do without. */
+/** Whether the routine has a prompt, which is its page's text. No run can do without one. */
 export function hasPrompt(routine: RoutineShape): boolean {
   return routine.body.trim() !== "";
 }
@@ -74,7 +76,7 @@ export function isRunning(routine: { fields: Record<string, unknown> }): boolean
   return routine.fields.state === "running";
 }
 
-/** A routine's run to do, from its schedule: a task in the routine's top folder, which names the routine and links to it. */
+/** The task of a routine's scheduled run, in the routine's top folder and linked to the routine. */
 export function taskFor(routine: { id: string; top: string }, title: string, body: string) {
   return {
     top: routine.top,

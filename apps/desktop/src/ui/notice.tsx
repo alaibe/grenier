@@ -16,8 +16,8 @@ const BAR: Record<Kind, string> = {
 const TAG: Record<Exclude<Kind, "accent">, StatusKind> = { info: "info", ok: "ok", warn: "warn", err: "err" };
 
 /**
- * A message that stays on the page until what it says is resolved (components/notice.md). It never toasts: brief
- * feedback after an action is `useToast`. An accent notice is the app's own (an approval waiting) and names its tag.
+ * Stays on the page until what it says is resolved (components/notice.md). For brief feedback, use `useToast`.
+ * The `accent` kind is for the app's own news, such as an approval waiting.
  */
 export function Notice({
   kind,
@@ -53,10 +53,7 @@ export function Notice({
   );
 }
 
-/**
- * A problem that stays until it is fixed or retried, or nothing when there is none. `retry` is for what couldn't
- * load: it loads it again (patterns/feedback.md).
- */
+/** An error that stays until it is fixed. `retry` loads again what couldn't load (patterns/feedback.md). */
 export function Problem({ error, retry }: { error: string | null | undefined; retry?: (() => void) | undefined }) {
   if (!error) return null;
   return (

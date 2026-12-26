@@ -6,10 +6,7 @@ import { Keys } from "../ui/keycap.tsx";
 import { spoken } from "../ui/keys.ts";
 import { type Command, useRegistryState } from "./commands.tsx";
 
-/**
- * What `?` opens: every shortcut of the current view, then its actions that have none, which the palette runs, from
- * the same registry the keys run (patterns/keyboard.md).
- */
+/** What `?` opens: the current view's shortcuts, then the actions only the palette runs (patterns/keyboard.md). */
 export function Shortcuts({ onClose }: { onClose: () => void }) {
   const { registry } = useRegistryState();
   const close = useRef<HTMLButtonElement>(null);

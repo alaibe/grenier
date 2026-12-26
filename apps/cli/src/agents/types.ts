@@ -8,7 +8,7 @@ export interface Where {
   self: string[];
 }
 
-/** An MCP server as an app's config holds it, in Claude Code's shape: a command, or a URL with headers. */
+/** An MCP server in Claude Code's format: a command, or a URL with headers. */
 export type ServerEntry = Record<string, unknown> & {
   type?: unknown;
   command?: unknown;
@@ -43,7 +43,7 @@ export interface Agent extends McpClient {
   /** Whether it is set up on this machine. */
   present(where: Where): boolean;
   skillsDir(where: Where): string;
-  /** A hook that gives each session the pages it starts with, where the agent has hooks: `program` and its env. */
+  /** Adds a hook that gives each session its first pages, for an agent that has hooks: `program` and its env. */
   startHook?(where: Where, program: string[], env: Record<string, string>): void;
   /** The instructions file every project gets. */
   globalInstructions(where: Where): string;
@@ -51,8 +51,8 @@ export interface Agent extends McpClient {
   isProgram(program: string): boolean;
   /** Whether the command already gives its own system prompt, so Grenier's is left out. */
   ownPrompt(args: readonly string[]): boolean;
-  /** `grenier run`'s arguments: Grenier's prompt when given, and the proxy where only a flag can set it. */
+  /** The arguments for `grenier run`: Grenier's prompt if given, and the proxy's address if only a flag can set it. */
   runArgs(args: readonly string[], prompt: string | null, openaiBaseUrl: string): string[];
-  /** A routine's run, read-only or acting as its mode says, through the proxy's OpenAI address for Codex. */
+  /** The command of a routine's run, read-only or acting as its mode says. Codex needs the proxy's OpenAI address. */
   routine(prompt: string, mode: RoutineMode, openaiBaseUrl: string): AgentCommand;
 }

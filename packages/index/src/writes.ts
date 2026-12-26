@@ -136,12 +136,12 @@ export function changedFields(before: FullRecord | undefined, after: RecordInput
   );
 }
 
-/** Why the team store would refuse this change from this machine, or null: its rules, checked before every write. */
+/** Why the team store would refuse this change, or null. Checked before every write. */
 export async function refusal(store: Store, record: RecordInput, before?: FullRecord): Promise<string | null> {
   if ((await store.state.get("team_role")) === "member" && !memberMay(before, record, "me", true)) {
     return MEMBER_WRITES;
   }
-  // Retiring alone takes a record out whatever its shape: one its type's rules no longer fit must still go.
+  // Retiring alone is always allowed, even when the record no longer fits its type's rules.
   const changed = changedFields(before, record);
   if (before?.retiredAt === null && changed.length === 1 && changed[0] === "retiredAt") return null;
   return recordProblem(record, builtinType(record.type));
@@ -157,7 +157,10 @@ export async function embedding(
   return vector ? { model: embedder.model, vector } : undefined;
 }
 
-/** Gives a vector by the current model to every record of these top folders without one: one pulled while the model was not loaded, or made by a model since replaced. */
+/**
+ * Gives every record of these top folders a vector by the current model. One has none when it was pulled before the
+ * model loaded, or when the model was replaced.
+ */
 export async function embedMissing(deps: StoreDeps, tops: readonly string[]): Promise<number> {
   const { embedder } = deps;
   if (!embedder) return 0;

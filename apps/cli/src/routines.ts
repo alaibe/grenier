@@ -8,7 +8,7 @@ import { Refusal } from "./io.ts";
 /** What every routine command says without a team: routines exist only in one. */
 export const NO_TEAM = "routines run on the team's machines: start or join a team first";
 
-/** The team's routines as the app lists them; one that names no agent runs this machine's. */
+/** The team's routines for the app. One that names no agent uses this machine's. */
 export async function routineViews(store: Store, machineAgent: string): Promise<RoutineView[]> {
   return (await store.records.list({ tops: ["team"], type: "Routine" })).map((routine) => ({
     id: routine.id,
@@ -22,7 +22,7 @@ export async function routineViews(store: Store, machineAgent: string): Promise<
   }));
 }
 
-/** A routine as the app's form gives it: what it does, when (no schedule: by hand only), with which agent, and how. */
+/** Reads a routine from the app's form. No schedule means it runs by hand only. */
 export function routineFromForm(input: Record<string, unknown>): {
   title: string;
   prompt: string;
@@ -77,7 +77,7 @@ export async function addRoutine(
   return { id: routine.id };
 }
 
-/** Changes a routine in place, running or paused as it was: a run going on keeps what it started with. */
+/** Changes a routine and leaves it running or paused. A run going on keeps the old version. */
 export async function editRoutine(
   deps: StoreDeps,
   routine: FullRecord,
@@ -96,7 +96,7 @@ export async function editRoutine(
   );
 }
 
-/** Pauses a routine or sets it running again: only an admin's change reaches the team. */
+/** Pauses or resumes a routine. The team only takes this from an admin. */
 export async function setRunning(deps: StoreDeps, routine: FullRecord, running: boolean): Promise<void> {
   await write(
     deps,

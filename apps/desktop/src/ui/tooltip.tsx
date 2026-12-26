@@ -7,7 +7,7 @@ interface Tip {
   keys: string | undefined;
   x: number;
   y: number;
-  /** Above its target, below it near the window's top, or beside it (`data-tip-side="end"`, the sidebar's rail). */
+  /** Above the target, below it near the window's top, or beside it for `data-tip-side="end"` (the sidebar). */
   side: "above" | "below" | "end";
 }
 
@@ -15,9 +15,8 @@ const DELAY_MS = 500;
 const WARM_MS = 1000;
 
 /**
- * Draws every `title` (and `data-tip`) in the app as the system's tooltip (components/tooltip.md), with the
- * element's `data-keys` as its shortcut: after 500ms of hover, at once on keyboard focus, and at once again for 1s
- * after one was shown.
+ * Shows every `title` and `data-tip` as the system's tooltip, with `data-keys` as its shortcut (components/tooltip.md).
+ * It comes at once on keyboard focus, or within 1s of the last one, else after 500ms of hover.
  */
 export function TooltipLayer() {
   const [tip, setTip] = useState<Tip | null>(null);
@@ -43,7 +42,7 @@ export function TooltipLayer() {
       if (!text) return;
       owner = element;
       if (element instanceof HTMLElement && element.hasAttribute("title")) {
-        // The native tooltip would show too: the title waits aside while ours is up.
+        // Hides the title meanwhile, or the browser's own tooltip would show too.
         element.dataset.title = text;
         element.removeAttribute("title");
       }

@@ -7,13 +7,13 @@ type Native = Omit<ComponentProps<"button">, "className" | "style" | "children">
 
 interface Common extends Native {
   size?: "sm" | "md" | "lg";
-  /** Leading: a familiar symbol, or a button in a group that all have one (button.md#label-and-icon). */
+  /** Before the label: a familiar symbol, or one that every button in the group has (button.md#label-and-icon). */
   icon?: LucideIcon | undefined;
-  /** Trailing: the button opens options or goes somewhere. */
+  /** After the label: the button opens options or goes somewhere. */
   trailing?: LucideIcon | undefined;
   /** Its shortcut, drawn after the label. */
   keys?: Shortcut | undefined;
-  /** Running: the label stays, a bar runs along the bottom, and it can't be pressed again. */
+  /** While it runs, a bar moves along the bottom and it can't be pressed again. */
   busy?: boolean;
   children: ReactNode;
 }
@@ -38,7 +38,7 @@ function inner(
 
 const sizes = { sm: " btn-sm", md: "", lg: " btn-lg" };
 
-/** Secondary unless asked: a ghost for toolbars and rows, danger for Delete, Revoke, Leave (components/button.md). */
+/** `ghost` is for toolbars and rows, `danger` for Delete, Revoke and Leave (components/button.md). */
 export function Button({
   variant = "secondary",
   size = "md",
@@ -65,7 +65,7 @@ export function Button({
   );
 }
 
-/** A square ghost button for a rule-2 symbol, named by its tooltip, which also gives its shortcut. */
+/** A square button with only a symbol; its tooltip gives its name and shortcut. */
 export function IconButton({
   label,
   icon: Glyph,
@@ -95,13 +95,13 @@ export function IconButton({
 
 const Scope = createContext<{ name: string; count: { current: number } } | null>(null);
 
-/** Where one primary button may show: a screen, or a dialog over it. */
+/** A screen, or a dialog over it: each may show one primary button. */
 export function PrimaryScope({ name, children }: { name: string; children: ReactNode }) {
   const count = useRef(0);
   return <Scope value={{ name, count }}>{children}</Scope>;
 }
 
-/** The one action a screen or a dialog is for: neon, chamfered. A second one in the same scope is a bug. */
+/** The one action a screen or a dialog is for. A second one in the same scope is a bug. */
 export function Primary({
   size = "md",
   icon,

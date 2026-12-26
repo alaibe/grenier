@@ -20,7 +20,7 @@ export interface DeployDeps {
   store: Store;
   /** The built Worker: dist/server beside the CLI's bundle. */
   serverDir: string;
-  /** Whether this machine is in a team now: only then may it update a Worker the account has already. */
+  /** Whether this machine is in a team. Only then may it update a Worker that exists already. */
   inTeam: boolean;
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
@@ -30,7 +30,7 @@ export function keptDeployToken(paths: GrenierPaths): string {
   return existsSync(paths.deployToken) ? readFileSync(paths.deployToken, "utf8").trim() : "";
 }
 
-/** One call to Cloudflare's API; its errors say what Cloudflare said, never the token. */
+/** Calls Cloudflare's API. An error repeats what Cloudflare said, never the token. */
 async function cloudflare<T>(
   fetchImpl: typeof fetch,
   token: string,
@@ -64,8 +64,8 @@ async function cloudflare<T>(
 }
 
 /**
- * Puts the team store in the Cloudflare account an API token reaches, through Cloudflare's API: a new one makes this
- * machine its first admin; one that has its members already is updated in place, its records kept.
+ * Puts the team store in the Cloudflare account of an API token. A new store makes this machine its first admin; an
+ * existing one is updated and keeps its records.
  */
 export async function deployTeamStore(
   deps: DeployDeps,
@@ -73,7 +73,7 @@ export async function deployTeamStore(
 ): Promise<{ url: string; team: TeamClient | null }> {
   const fetchImpl = deps.fetch ?? fetch;
   const sleep = deps.sleep ?? ((ms: number) => wait(ms).then(() => undefined));
-  // A token that worked is kept, so the next update needs none.
+  // Keep a token that worked, so the next update doesn't ask for one.
   const given = input.token.trim();
   const token = given || keptDeployToken(deps.paths);
   if (!token) throw new Refusal("paste an API token from Cloudflare");
@@ -82,7 +82,7 @@ export async function deployTeamStore(
   if (!MEMBER_NAME.test(input.member)) throw new Refusal("your name takes letters, digits and . _ @ -");
 
   const accounts = await cloudflare<{ id: string }[]>(fetchImpl, token, "/accounts").catch((error: unknown) => {
-    // A kept token that stopped working is forgotten, so the next update asks for a new one.
+    // Forget a kept token that stopped working, so the next update asks for a new one.
     if (!given && error instanceof TokenRefused) rmSync(deps.paths.deployToken, { force: true });
     throw error;
   });
@@ -96,7 +96,7 @@ export async function deployTeamStore(
   const account = (accounts[0] as { id: string }).id;
   const scripts = await cloudflare<{ id: string }[]>(fetchImpl, token, `/accounts/${account}/workers/scripts`);
   const exists = scripts.some((script) => script.id === input.name);
-  // The upload replaces the store's setup hash: a machine outside it must not touch a store it never joined.
+  // Uploading replaces the store's setup hash, so a machine outside the team must never do it.
   if (exists && !deps.inTeam) {
     throw new Refusal(
       `a Worker named ${input.name} exists in this account: pick another name, or join it with an invite`,
@@ -145,7 +145,7 @@ export async function deployTeamStore(
       break;
     } catch (error) {
       if (error instanceof TeamError && error.status === 409) return { url, team: null };
-      // The running store keeps the version before, and its setup hash, until a moment with no request: ask rarely.
+      // The old version keeps running, with its old setup hash, until no request comes for a moment. So ask rarely.
       if (attempt >= 18) {
         const said = error instanceof TeamError ? ` (it answered ${error.status}: ${error.detail})` : "";
         throw new Refusal(`deployed at ${url}, but it does not answer yet${said}: try again in a minute`);

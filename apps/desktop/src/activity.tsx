@@ -1,13 +1,13 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-/** Below this, work shows nothing: the old content stays (patterns/empty-and-loading.md). */
+/** Work shorter than this shows nothing: the old content stays (patterns/empty-and-loading.md). */
 const NOTICEABLE_MS = 300;
 const SAVED_MS = 2500;
 
 interface Activity {
-  /** What runs now, after it has run long enough to notice; null for work without a name, such as a load. */
+  /** What has run long enough to notice; null for work without a name, such as a load. */
   working: (string | null)[];
-  /** A setting that saved as you went, said for a moment. */
+  /** True for a moment after a setting saved itself. */
   saved: boolean;
 }
 
@@ -17,7 +17,7 @@ const Actions = createContext<{ begin: (what: string | null) => () => void; flas
   flashSaved: () => {},
 });
 
-/** Collects the app's work in progress, for the status bar's pulsing dot and its busy segment. */
+/** Collects the work in progress, for the status bar. */
 export function ActivityProvider({ children }: { children: ReactNode }) {
   const [working, setWorking] = useState<{ id: number; what: string | null }[]>([]);
   const [saved, setSaved] = useState(false);

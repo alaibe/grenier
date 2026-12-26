@@ -39,7 +39,7 @@ export function savePersonalKey(paths: GrenierPaths, key: string): void {
   writeFileSync(paths.personalKey, `${key}\n`, { mode: 0o600 });
 }
 
-/** The personal key, made the first time it is needed; Settings shows it, to put on the person's other machines. */
+/** The personal key, made when first needed. Settings shows it, to put on the person's other machines. */
 export function ensurePersonalKey(paths: GrenierPaths): string {
   const existing = personalKey(paths);
   if (existing) return existing;
@@ -56,7 +56,7 @@ export async function storeDeps(
   return { store, files: gitFiles, embedder: await embedder(), me: await identity(store, config) };
 }
 
-/** `repo` resolved against `base`, or `base` itself; null outside a repository, an error for a wrong `repo`. */
+/** Finds the repository at `repo`, or at `base`; null outside one, an error when `repo` is wrong. */
 export function repoResolver(base: string | null): (repo: string | undefined) => Promise<Repo | null> {
   const known = new Map<string, Repo | null>();
   return async (repo) => {
@@ -77,7 +77,7 @@ export function repoResolver(base: string | null): (repo: string | undefined) =>
 /** How long after a failed load of the model the next use tries again. */
 export const EMBEDDER_RETRY_MS = 60_000;
 
-/** Loads the embedding model on first use; after a failed load, search uses full text and retries a minute later. */
+/** Loads the embedding model on first use. If that fails, search uses full text and tries again after a minute. */
 export function embedderLoader(
   config: Config,
   paths: GrenierPaths,
@@ -105,7 +105,7 @@ export function embedderLoader(
   };
 }
 
-/** A session's addresses on the proxy, and the environment that sends an agent through them. */
+/** A session's addresses on the proxy, and the environment variables that send an agent there. */
 export function sessionProxy(
   port: number,
   sessionId: string,

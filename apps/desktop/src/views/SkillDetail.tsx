@@ -19,7 +19,7 @@ import { Status } from "../ui/tag.tsx";
 import { sharedEntryParts } from "./shared-entry.tsx";
 import { UsageSection } from "./tool-usage.tsx";
 
-/** A skill as it reads: where it is, its name, its description, its instructions in the editor, and its other files. */
+/** One skill: its description, its instructions in the editor, and the names of its other files. */
 function SkillPage({
   path,
   name,
@@ -129,7 +129,7 @@ const WHERE: Record<LocalSkillFull["kind"], string> = {
   plugin: " / Plugins",
 };
 
-/** One of the person's own skills, from its agent's skills folder: edited in place when it is their folder. */
+/** One of the person's own skills, edited in place unless it comes from elsewhere. */
 export function LocalSkillView({
   id,
   share,
@@ -246,7 +246,7 @@ export function LocalSkillView({
   );
 }
 
-/** A skill the team shares: installed here or not, and edited by an admin as a new version each machine approves. */
+/** One of the team's skills. An admin's edit is a new version that each machine approves. */
 export function TeamSkillView({
   entry,
   admin,

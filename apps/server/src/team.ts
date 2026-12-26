@@ -99,7 +99,7 @@ export class TeamStore extends DurableObject<Env> {
       try {
         socket.send(message);
       } catch {
-        // A socket closing as we send is told at its next connection.
+        // This socket is closing: it catches up at its next connection.
       }
     }
   }
@@ -152,7 +152,7 @@ export class TeamStore extends DurableObject<Env> {
       .get().version;
   }
 
-  /** Files the task of each scheduled routine that is due, unless the last one it filed is still waiting. */
+  /** Adds a task for each scheduled routine that is due, unless its last one is still waiting. */
   override async alarm(): Promise<void> {
     await fileDue(this.#data);
   }

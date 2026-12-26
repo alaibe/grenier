@@ -25,7 +25,7 @@ export const MODE_SAYS: Record<RoutineMode, string> = {
 /** A routine's tag: running, or paused by an admin. */
 export const routineTag = (routine: RoutineView) => <Status {...stateTag(routine.state)} />;
 
-/** One routine: its prompt, how its admin set it, Run now, and its runs here and on the team. */
+/** One routine: its prompt, its settings, and its runs here and on the team. */
 export function RoutineDetail({
   routine,
   runs,

@@ -1,4 +1,4 @@
-/** A person: their initials in ink, in a circle, so they are never mistaken for an agent or a machine. */
+/** A person's initials in a circle, so they are never mistaken for an agent or a machine. */
 export function Avatar({ name }: { name: string }) {
   const initials = name
     .split(/[\s._-]+/)

@@ -53,7 +53,7 @@ export async function run(argv: string[], io: Io, dependencies: RunDependencies 
     const prompt = askFirst ? (agentTexts(paths.home).mcp ?? AGENT_TEXTS.mcp) : null;
     const command = agent ? agent.runArgs(args, prompt, proxy.openai) : args;
     const child = spawn(program, command, { stdio: "inherit", cwd: io.cwd, env: { ...io.env, ...proxy.env } });
-    // Ctrl-C reaches the command directly; a second copy from here would make an agent quit instead of interrupting.
+    // The command gets Ctrl-C directly. Sending it twice would make an agent quit instead of stopping its work.
     const ignore = () => {};
     const forward = (signal: NodeJS.Signals) => () => child.kill(signal);
     const onTerm = forward("SIGTERM");

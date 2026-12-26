@@ -3,13 +3,13 @@ import type { Context, Hono } from "hono";
 import type { z } from "zod";
 import { Refusal } from "../io.ts";
 
-/** A request's JSON body as an object: the app sends some requests without one, which read as empty. */
+/** A request's JSON body as an object; empty when there is none, as the app sends some requests without one. */
 export async function bodyOf(c: Context): Promise<Record<string, unknown>> {
   const body: unknown = await c.req.json().catch(() => null);
   return body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
 }
 
-/** A request's JSON body read by its schema; one that doesn't fit is refused, as a 400, with what is wrong. */
+/** A request's JSON body checked against a schema; a 400 says what doesn't fit. */
 export async function bodyAs<T>(c: Context, schema: z.ZodType<T>): Promise<T> {
   const read = schema.safeParse(await bodyOf(c));
   if (read.success) return read.data;
@@ -20,12 +20,12 @@ export async function bodyAs<T>(c: Context, schema: z.ZodType<T>): Promise<T> {
 /** The `id` a route names in its query, as a skill's, a server's or an instructions file's. */
 export const queryId = (c: Context) => String(c.req.query("id") ?? "");
 
-/** What a route looked for and did not find: a 404 with this message. */
+/** Answers a 404 with this message. */
 export class Missing extends Refusal {
   override name = "Missing";
 }
 
-/** Routes whose writes the team store may refuse: that refusal is a conflict, as their other refusals. */
+/** For routes where the team store may refuse a write: answers a conflict (409). */
 export function storeConflicts(app: Hono): Hono {
   app.onError((error) => {
     if (error instanceof StoreUseError) return Response.json({ error: error.message }, { status: 409 });
