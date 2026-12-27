@@ -35,7 +35,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         });
     // Grenier's glyph alone, as a template the menu bar tints for light and dark (icons/tray.svg).
     let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
-    builder = builder.icon(icon).icon_as_template(true);
+    builder = builder.icon_templated(icon);
     builder.build(app)?;
 
     let app = app.clone();

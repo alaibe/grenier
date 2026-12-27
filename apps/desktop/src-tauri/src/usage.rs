@@ -347,6 +347,7 @@ fn new_install_id() -> Option<String> {
 /// The updater installs rustls' crypto provider only when it first checks, a minute after launch.
 pub fn client(agent: &str, timeout_seconds: u64) -> reqwest::Result<reqwest::Client> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
+        #[expect(deprecated, reason = "the updater uses ring too")]
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()
