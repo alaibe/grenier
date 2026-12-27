@@ -125,11 +125,7 @@ export function Palette({ openPage, onClose }: { openPage: (id: string) => void;
   });
 
   return createPortal(
-    <div
-      className="fixed inset-0 grid justify-items-center bg-void/50 px-4 pt-[20vh]"
-      style={{ zIndex: "var(--layer-palette)", alignItems: "start" }}
-      onPointerDown={onClose}
-    >
+    <div className="palette-scrim" onPointerDown={onClose}>
       <div
         className="palette"
         role="dialog"

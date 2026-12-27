@@ -27,7 +27,7 @@ export function UsageSection({ query, what }: { query: string; what: "skill" | "
           </p>
         ) : (
           <div className="grid gap-6">
-            <Stats columns={3}>
+            <Stats>
               <Stat label={verb} value={count(data.calls)} lit change="last 30 days" />
               <Stat
                 label="Failed"

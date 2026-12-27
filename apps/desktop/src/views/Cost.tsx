@@ -58,7 +58,7 @@ export function Cost({ changed: reload, overview }: ViewProps) {
         )}
         {data && days.length > 0 && (
           <>
-            <Stats columns={3}>
+            <Stats>
               <Stat label="API cost" value={money(total(days, (row) => row.cost))} lit change="last 7 days" />
               <Stat label="Cached" value={money(total(days, (row) => row.saved))} change="prompt-cache discount" />
               <Stat

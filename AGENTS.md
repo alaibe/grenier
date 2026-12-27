@@ -44,8 +44,9 @@ A team's shared memory for people and their AI agents: a pnpm workspace in TypeS
 
 ## Design
 
-- The desktop app follows the laibe design system as of its 2026-11-26 changelog entry (`git.laibe.cc/anthony/design`)
-  with the `gold` accent. Before a UI change, read its `principles.md` and the component pages it touches.
+- The desktop app follows the laibe design system as of its 2026-12-27 changelog entry (`git.laibe.cc/anthony/design`)
+  with the `gold` accent. It still takes ⌘N and ⌘1–9, which the system dropped on 2026-12-01. Before a UI change, read
+  its `principles.md` and the component pages it touches.
 - `apps/desktop/src/laibe/` is a copy of the system's CSS: replace it when the system changes, never edit it here.
 - Components in `src/ui/` are thin wrappers, one per system page. Views pass a variant, never a colour or type.
 - The window is the system's app shell, with places and items in the URL's hash.

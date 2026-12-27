@@ -130,7 +130,7 @@ export function Join({
             Read this code to the admin who invited you. They confirm it on their screen.
           </Notice>
           <div className="max-w-80">
-            <Stats columns={2}>
+            <Stats>
               <Stat label="Your code" value={spaced(state.code)} lit />
               <Stat label="Admin confirms" value="…" />
             </Stats>

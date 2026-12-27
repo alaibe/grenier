@@ -94,7 +94,7 @@ export function Menu({ label, items, icon = Ellipsis }: { label: string; items: 
             aria-label={label}
             aria-activedescendant={ordered[highlighted] ? `${id}-${highlighted}` : undefined}
             tabIndex={-1}
-            style={{ position: "fixed", top: at.top, right: at.right, zIndex: "var(--layer-popover)" }}
+            style={{ position: "fixed", top: at.top, right: at.right }}
             onKeyDown={keyDown}
           >
             {ordered.map((item, index) => (

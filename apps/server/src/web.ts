@@ -28,7 +28,7 @@ select.input { cursor: pointer; }
 .content > #list { display: none; min-height: 0; overflow-y: auto; border-right: 1px solid var(--line); }
 .content[data-list] > #list { display: block; }
 .content > #main { min-height: 0; overflow-y: auto; padding: var(--space-6); outline: none; }
-.shell > .statusbar { grid-area: status; z-index: var(--layer-bars); }
+.shell > .statusbar { grid-area: status; }
 .list-head { display: grid; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--line); }
 .page { display: grid; gap: var(--space-4); align-content: start; }
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-2); }

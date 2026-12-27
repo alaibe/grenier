@@ -80,7 +80,6 @@
   }
   .shell > .statusbar {
     grid-area: status;
-    z-index: var(--layer-bars);
   }
   .region-list {
     position: relative;
