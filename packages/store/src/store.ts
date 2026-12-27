@@ -74,13 +74,7 @@ export interface EventStore {
 
 /** What this machine keeps of its team: who it is there, how far it synced, and the store's protocol. */
 export type StateKey =
-  | "team_member"
-  | "team_me_top"
-  | "team_role"
-  | "team_protocol"
-  | "team_cursor"
-  | "team_unopened"
-  | "last_sync";
+  "team_member" | "team_me_top" | "team_role" | "team_protocol" | "team_cursor" | "team_unopened" | "last_sync";
 
 export interface StateStore {
   get(key: StateKey): Promise<string | undefined>;
